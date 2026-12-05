@@ -1,0 +1,7 @@
+# Pull quotes for the manifesto PDF (variant B sets them; variant A ignores
+# them). Each is lifted verbatim: the build fails unless the text appears,
+# exactly, inside one paragraph of the source. An editorial choice, not part
+# of the approved text: change or delete lines freely.
+pullquote: Like doulas we witness the last breath of a dying past and the first breath of a future being born.
+pullquote: We can only integrate what we are conscious about, therefore shining light onto our darkness is a key aspect to transformation.
+pullquote: It is time for us to embrace responsibility and see ourselves as ancestors.
