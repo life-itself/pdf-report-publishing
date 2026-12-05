@@ -187,6 +187,31 @@
 )
 
 // ---- Body rules -------------------------------------------------------
+// ---- Table (spec §5) --------------------------------------------------
+// A brief is skimmed, so the table is built to be read across: no
+// verticals, no fill, the header in the accent over an accent rule,
+// hairlines between rows.
+#let dtable(columns: auto, aligns: auto, ..cells) = {
+  let all = cells.pos()
+  let n = if type(columns) == int { columns } else { columns.len() }
+  block(above: 1.4em, below: 1.4em, {
+    set par(justify: false, leading: 0.55em)
+    set text(size: 8.5pt, hyphenate: false)
+    table(
+      columns: columns,
+      align: aligns,
+      stroke: (x, y) => (
+        top: if y == 1 { 0.8pt + palette.accent } else { none },
+        bottom: if y >= 1 { 0.5pt + palette.rule } else { none },
+      ),
+      inset: (x: 3pt, y: 5.5pt),
+      fill: none,
+      ..all.slice(0, n).map(c => text(size: 8pt, weight: 600, fill: palette.accent)[#c]),
+      ..all.slice(n),
+    )
+  })
+}
+
 #let body-rules(doc) = {
   // Ragged right, hyphenation off: at 62 characters in a sans this is the
   // correct setting, and justifying here opens rivers within three lines
@@ -247,6 +272,23 @@
   }
 
   show image: it => align(center, box(width: 100%, it))
+
+  // Citations and bibliography (spec §5): author-year in the text, Chicago
+  // author-date, read from a .bib. The list is headed like a section but
+  // carries no letter.
+  set cite(style: "chicago-author-date")
+  set bibliography(style: "chicago-author-date", title: [References])
+  show bibliography: it => {
+    show heading: h => {
+      v(2.0em, weak: true)
+      set par(justify: false, leading: 0.60em)
+      text(font: fonts.display, size: 17pt, weight: 500, fill: palette.ink, hyphenate: false)[#h.body]
+      v(0.7em, weak: true)
+    }
+    set text(size: 8.5pt)
+    set par(leading: 0.60em, spacing: 0.9em)
+    it
+  }
 
   doc
 }

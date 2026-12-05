@@ -177,6 +177,14 @@ column width, margins, where the rail can go — is determined. Choosing
 margins first and discovering the measure afterwards is how a page ends up
 at 90 characters, which no amount of good typeface choice will rescue.
 
+The range is not ours. Bringhurst gives 45 to 75 characters as satisfactory
+for a single column of serifed text, with 66 widely regarded as ideal
+@bringhurst2012, and reading studies on screen point the same way: a medium
+line is read with better comprehension than a long one @dyson2001. Of the
+reports measured here, #emph[Reality Check] sits just over the top of that
+range @cri2025 and #emph[A New Framework for Planetary Futures] at its
+centre @pci2024.
+
 #backmatter
 = Notes
 
@@ -193,3 +201,5 @@ at 90 characters, which no amount of good typeface choice will rescue.
   from pages rendered at 80dpi with `pdftoppm`. Page-level readings are
   recorded in `docs/report-design-principles.md`.],
 ))
+
+#bibliography("references.bib")

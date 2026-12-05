@@ -6,7 +6,7 @@
 // example is written as one rather than as a specimen with headings.
 
 #import "../lib/styles/brief.typ": (
-  assertion, blockquote, fig, figc, keybox, keyfigure, palette, panel,
+  assertion, blockquote, dtable, fig, figc, keybox, keyfigure, palette, panel,
   rail-note, report, runin,
 )
 #import "diagrams.typ": grid-diagram
@@ -99,6 +99,18 @@ choice is written down.
 
 == What each style fixes
 
+#dtable(
+  columns: (auto, 1.25fr, auto, 1fr),
+  aligns: (left, left, left, left),
+  [Style], [The reader is expected to], [Measure], [Checkable detail goes],
+  [#strong[Review]], [check it: data, citations, sources], [138mm, 74 ch], [in a 30mm rail on the left],
+  [#strong[Essay]], [be carried through an argument], [120mm, 65 ch], [in footnotes; margins stay empty],
+  [#strong[Brief]], [act on it, reading only some of it], [118mm, 62 ch], [in a 44mm rail on the right, and footnotes],
+)
+
+All three measures sit inside the 45 to 75 characters that Bringhurst gives
+as satisfactory for a single column @bringhurst2012.
+
 #figc(
   grid-diagram(
     (
@@ -128,7 +140,9 @@ choice is written down.
 
 The pipeline exists. Markdown is cleaned by a small set of scripts, passed
 through Pandoc to Typst markup, and compiled against one of the three
-styles. Fonts are vendored under an open licence, so a build produces the
+styles. Typst is a young system, designed as a programmable markup
+language with incremental compilation @maedje2022; its paragraphs are
+broken by the same whole-paragraph method as TeX's @knuth1981. Fonts are vendored under an open licence, so a build produces the
 same PDF on any machine.#footnote[Left to itself Typst falls back silently
 to whatever the machine has installed — the same source produced Liberation
 Sans in one sandbox and a system serif on macOS. Vendoring is not optional.]
@@ -174,3 +188,5 @@ that reads as a grey slab and one that reads as designed is made.
   is not another template pass — it is sitting down with an author and
   choosing the pull quotes.
 ]
+
+#bibliography("references.bib")

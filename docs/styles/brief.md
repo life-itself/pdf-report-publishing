@@ -172,6 +172,10 @@ any character; they will be long and that is fine. Footnotes, never
 endnotes — a brief is read in fragments, and an endnote in a fragment is
 useless.
 
+**Table.** Built to be read across. No vertical rules, no fill. Header in Work Sans 8pt/600 `accent` over a 0.8pt `accent` rule; a 0.5pt `rule` hairline under every row. Cells in Work Sans 8.5pt, ragged right. Text-column width; keep to four columns or fewer at this measure. `dtable(columns:, aligns:, ..cells)`.
+
+**Citations and reference list.** Author–year in the text, Chicago author–date (`(Bringhurst 2012)`, `(Alexander 1979, 570)`), read from a `.bib`: write `@key` or `@key[570]` and call `#bibliography("refs.bib")` once. The list is titled “References”, headed like a section but without a letter, at the end of the document, in Work Sans 8.5pt with second lines hanging. Footnotes remain the place for a remark or a one-off source; cite when a work is leaned on.
+
 ## 6. Setting
 
 - **Ragged right, hyphenation off.** At 62 characters in a sans, that is

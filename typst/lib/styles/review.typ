@@ -338,6 +338,17 @@
 
   show image: it => align(center, box(width: 90%, it))
 
+  // Citations and bibliography (spec §5): author-year in the text, Chicago
+  // author-date, read from a .bib. The bibliography is back matter: call
+  // it after `#backmatter` and its title takes the unnumbered opener.
+  set cite(style: "chicago-author-date")
+  set bibliography(style: "chicago-author-date", title: [Bibliography])
+  show bibliography: it => {
+    set text(size: 9pt, hyphenate: false)
+    set par(justify: false, leading: 0.72em, spacing: 1.0em)
+    it
+  }
+
   doc
 }
 

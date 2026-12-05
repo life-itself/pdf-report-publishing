@@ -159,6 +159,10 @@ this style has no rail to hang it in.
 Literata 8pt, numbers hanging. Prefer footnotes to endnotes: an essay's
 asides are part of the reading, not apparatus to be checked.
 
+**Table.** Rare in an essay, so quiet. No vertical rules, no fill. A 0.6pt `ink` rule above the header, a 0.5pt `rule` hairline below it and below the last row. Header in Work Sans 8pt/600 `muted-ink`; cells in Literata 9pt, ragged right, unhyphenated. Full text-column width. `dtable(columns:, aligns:, ..cells)`.
+
+**Citations and reference list.** Author–year in the text, Chicago author–date (`(Bringhurst 2012)`, `(Alexander 1979, 570)`), read from a `.bib`: write `@key` or `@key[570]` and call `#bibliography("refs.bib")` once. Citations in footnotes are set the same way. The list is titled “References”, opens on a new page like a chapter but carries no numeral, and is set in Literata 9.5pt, ragged right, unhyphenated, second lines hanging.
+
 ## 6. Setting
 
 - Justified, `hyphenate: true`, at 120mm in Literata. Preconditions from

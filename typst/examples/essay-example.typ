@@ -7,9 +7,12 @@
 // from the prose beside them. Choosing *which* sentence to lift is an
 // editorial judgement, not a template one — which is why a template that
 // only offers the device is not finished.
+//
+// The last chapter is from a second paper, to show a table, in-text
+// citations and the reference list: see the comment above it.
 
 #import "../lib/styles/essay.typ": (
-  blockquote, dfn, fig, figrow, opening, palette, pullquote, report, standfirst,
+  blockquote, dfn, dtable, fig, figrow, opening, palette, pullquote, report, standfirst,
 )
 
 #show: report.with(
@@ -207,3 +210,63 @@ diagnosing societal challenges.
   correctly — which is exactly the kind of assumption that is invisible
   from inside it.],
 )
+
+// ---- Citations and a table -------------------------------------------
+// The 2R essay has neither, so the style is shown them on a second real
+// text: the case study from "Wisdom and Wanting What's Good" (Pollock and
+// Bell 2026, CC BY 4.0), which has the paper's one table and cites by
+// author and year. Converted from the same Markdown the SoR example builds
+// from (typst/examples/sor-example/essay.md).
+
+= Case Study: The Work of Christopher Alexander
+
+#standfirst[
+  The 'timeless way' of Architect Christopher Alexander is a theory of design that embodies decision-making beyond measurement. Alexander argued that beauty and goodness in design are real, discernible qualities - not mere subjective preferences - rooted in a timeless, life-giving pattern.
+]
+
+Recall that we don't mean to supplant reason as a way of making choices - rather to integrate our ways of knowing towards a flourishing (let's say) #emph[trans]rational capacity. One visionary modern figure pioneered just such an approach, demonstrating how deeper forms of value might be recognised within contemporary civic decision-making.
+
+The life's work of the architect Christopher Alexander embodied a profound commitment to real value, and ways of discerning and developing it concretely in the world. A major figure in post-WWII architecture and a fierce champion of human-centered design, Harvard-trained Alexander might be considered an unsung meta-modern pioneer operating in a post-modern environment. #strong[Among contemporaries influenced by modern abstraction and post-moder value relativism, Alexander #link("https://github.com/nature-of-order/pattern-language/blob/main/harvard-debate-alexander-eisenman.md")[rebelled,] asserting that the good and the beautiful in architecture throughout history are not simply matters of opinion but objectively real, expressed through manifold forms and cultures throughout time:]
+
+#blockquote[
+"There is one timeless way of building. It is thousands of years old, and the same today as it has always been. The great traditional buildings of the past, the villages and tents and temples in which man and woman feels at home have always been made by people who were very close to the center of this way. It is not possible to make great buildings or great towns, beautiful places, places where you feel yourself, places where you feel alive, except by following this way… this way will lead anyone who looks for it to buildings which are themselves as ancient in their form as the trees and hills, and as our faces are." @alexander1979
+]
+
+For Alexander, the 'timeless way' of designing buildings that seem to be #emph[alive, whole#footnote['without inner contradiction' @alexander1979.], comfortable, free, exact, egoless,] and #emph[eternal] rests on a nameless quality that is 'objective and precise, but which cannot be named.' (Appendix III gives Alexander's own words, and his account of the assumptions that hide it.) Each building expresses the quality differently; materially manifest, but never reducible to fixed material properties - Alexander lists both tents and temples as possessing this quality.
+
+Alexander was writing and designing during a period in which postmodern scepticism overshadowed the "common-sense sacred axioms" @temple2023 that underpinned a cultural commitment to beauty in earlier modern times. As shared intuitions about the good fell into doubt, architecture was among many fields left with a reduced account of real value. Over time, architectural theory became "functionalised" and reduced to technical rules, treating aesthetic judgement as merely subjective @perezgomez1983[4]. Contemporary regulatory frameworks reflect this same shift: overwhelmingly quantitative, focused on structural and functional metrics, with even relationship with nature reduced to spatial indices such as square metres of green space.
+
+While many of these measurable standards are essential to a functioning society - #emph[how strong are our buildings; how safe and durable? How well ventilated, efficiently heated and sanitary…] they exclude subtler, deeply consequential aspects of human experience. How do the buildings we inhabit tend to shape our inner world, at the scale of lifetimes? To what extent do they invite community?
+
+Many architects today are guided by a commitment to humane and life-giving spaces. However, this sense of the good rarely arrives intact at the place where civic decision-making meets the built environment. In principle, #emph[policy] should function to carry design vision and an understanding of wholesome functionality into decisions on the ground. But policy must be expressed in evidence-based terms, with many values erased the moment they are rendered measurable. At the level of implementation, value is further abstracted by developers; financially driven and adept at building to the letter but not the spirit of the law.#footnote[Often supported by consultants with policy backgrounds, monetising their fluency to 'get around' vestigial value-preserving regulations to extract maximum profit.] The result is a funnel - rich architectural intuition tightening into bureaucratic metrics, then again into cost-driven implementation; squeezing value out of the equation.
+
+As a consequence we typically enforce, down to the metre, how far a building must sit from the pavement, but risk ignoring whether the people who use it as a place of work are likely to find it wholesome or beautiful -- and be kinder to each other as a result.
+Without attention to such qualities, Alexander asserts, consequences for the built environment and on human life have been injurious:
+
+#blockquote[
+"We've been taught that there is no objective difference between good buildings and bad, good towns and bad. The fact is that the difference between a good building and a bad building, between a good town and a bad town is an objective matter. It is the difference between health and sickness, wholeness and dividedness, self maintenance and self-destruction. In a world which is healthy, whole, alive, and self-maintaining people themselves can be alive and self-creating. In a world which is unwhole and self-destroying, People cannot be alive, they will inevitably themselves be self-destroying, and miserable."
+]
+
+Alexander's work gives reality to beauty as patterns of relationship with a particular coherence, recognised through concrete forms, places and experiences. Thus #emph[A Pattern Language] (1977) explicitly lays out a flexible "grammar" of spatial solutions @alexander1977. Temple's (2023) idea of a "universal grammar of value" offers a similar account, treating value as shared, but expressed differently in different contexts. More formula than form.
+
+From the point of view of post-modern scepticism, the 'timeless quality' thesis may still be difficult to accept. However, #strong[for the purposes of consciously imagining a future society, whether such a pattern is perfectly 'real' doesn't entirely matter. In wondering whether it is, we risk getting drawn back into an abstract, modern way of looking. In the service of loosening old mindsets, and prioritising experience over the abstract, we might begin simply by #emph[behaving as if] this quality or value were (somewhat) real, and observing what happens when we do.] Alexander himself advocated this approach; preferring design to emerge from real human needs, and prove itself through use. In the passage above, he identifies the timeless quality by its consequences - a built environment that's observably healthy, rather than poor.
+
+== The timeless quality in practice
+Alexander intends nothing less than to suggest a "complete working alternative to our present ideas about architecture, building and planning." His book #emph[The Process of Creating Life,] features a case study - an actual house built in Berkeley in the 1990s - that exemplifies the "living process" of designing-while-building. In contrast to modern abstract planning, this experience-led, generative process is based on respect for 'unfolding wholeness', through a sequence of 'structure-preserving transformations'. #strong[This quality of wholeness is co-created in real time, a participatory interaction between the architect(s) and the evolving built space, led by lived experience and observation]. This is not a quaint suggestion of built structures that emulate the appearance of natural objects, but rather a radical view of building #emph[as] nature; as life - interdependent with humans and human creation, and subject to universal creative principles.
+
+Adopting such a template for building would mean codifying a particular sequence of participatory, experiential steps - rather than prescribing a measurable outcome. Its scalability is unproven - however its tendency to produce wholesome and harmonious buildings is supported by Alexander's output.
+
+On Alexander's view, for society to become well, we must set our sights on a visionary future, with a renewed view of structure that sees living process as the origin of all life @alexander1979[570]. #strong[Importantly, such a process does not reject reason or measurement, but includes and transcends these important dimensions of modern decision-making.]
+
+#dtable(
+  columns: (auto, 1fr, 1fr),
+  aligns: (left, left, left),
+  [], [Institutional mode], [The timeless way],
+  [#strong[What matters?]], [Measurable, functional, compliant, tangible], [Alive, whole, comfortable, beautiful, fitting],
+  [#strong[How do we know?]], [Metrics, plans, regulation, abstract expertise], [Embodied experience, local knowledge, felt coherence],
+  [#strong[How do we make it?]], [Bureaucratic process, formal approval, abstract, fixed design], [Living process, iteration, unfolding, structure-preserving transformations],
+  [#strong[Who shapes it?]], [Developers, officials, surveyors, consultants], [Residents, communities and practitioners working together],
+  [#strong[What do we get?]], [A technically complete object], [A place that belongs, endures and feels alive],
+)
+
+#bibliography("references.bib")

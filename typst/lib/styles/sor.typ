@@ -478,6 +478,17 @@
   show table: set block(above: LH, below: LH)
   show table.cell.where(y: 0): set text(weight: 600)
 
+  // Citations and bibliography: author-year in the text, Chicago
+  // author-date, read from the paper's references.bib and set like the
+  // hand-written references (reference(), above).
+  set cite(style: "chicago-author-date")
+  set bibliography(style: "chicago-author-date", title: none)
+  show bibliography: it => {
+    set text(size: size.summary)
+    set par(first-line-indent: 0pt, leading: lead(size.summary, 13pt), spacing: 8pt)
+    it
+  }
+
   show heading: set text(hyphenate: false)
   show heading.where(level: 1): it => block(height: 0pt, above: 0pt, below: 0pt, hide(it.body))
   show heading.where(level: 2): it => block(width: MEASURE, above: LH, below: LH * 0.5, sticky: true, {

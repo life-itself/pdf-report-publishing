@@ -125,6 +125,11 @@ local function chapter_parts(header)
   return num, title or rest, after
 end
 
+-- The paper's references.bib, if it has one (set by build-paper.sh).
+local BIBLIOGRAPHY = os.getenv("SOR_BIBLIOGRAPHY")
+if BIBLIOGRAPHY == "" then BIBLIOGRAPHY = nil end
+local bibliography_set = false
+
 local FRONT = { ["summary"] = true, ["preface"] = true }
 local BACK_NEW_PAGE = { ["further reading"] = true, ["bibliography"] = true, ["appendices"] = true }
 -- parts whose paragraphs are entries in a list of references
@@ -294,6 +299,11 @@ function Pandoc(doc)
         local full = num and (num .. ". " .. stringify(b.content):gsub("^%d+%.%s+", "")) or stringify(b.content)
         out:insert(raw(string.format("#opening(%s)[#heading(level: 1)[%s]%s]",
           table.concat(args, ", "), typst_inlines(pandoc.Inlines(full)), header_label(b))))
+        -- the works cited with [@key], from the paper's references.bib
+        if key == "bibliography" and BIBLIOGRAPHY then
+          out:insert(raw("#bibliography(" .. str_lit(BIBLIOGRAPHY) .. ")"))
+          bibliography_set = true
+        end
       end
 
     elseif b.t == "Header" and (b.level == 3 or b.level == 4) then
@@ -363,6 +373,9 @@ function Pandoc(doc)
     end
   end
 
+  if BIBLIOGRAPHY and not bibliography_set then
+    error("the paper has a references.bib but no '## Bibliography' part to set it in")
+  end
   doc.blocks = out
   return doc
 end

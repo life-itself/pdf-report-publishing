@@ -158,6 +158,32 @@
   caps: caps,
 ) }
 
+// ---- Table (spec §5) --------------------------------------------------
+// Rare in an essay, so quiet: no verticals, no fill, an ink rule above the
+// header, hairlines under it and under the last row. Cells are ragged and
+// unhyphenated in the body face, one size down.
+#let dtable(columns: auto, aligns: auto, ..cells) = {
+  let all = cells.pos()
+  let n = if type(columns) == int { columns } else { columns.len() }
+  let rows = int(all.len() / n)
+  block(above: 1.6em, below: 1.6em, {
+    set par(justify: false, leading: 0.62em, first-line-indent: 0em)
+    set text(size: 9pt, hyphenate: false)
+    table(
+      columns: columns,
+      align: aligns,
+      stroke: (x, y) => (
+        top: if y == 0 { 0.6pt + palette.ink } else if y == 1 { 0.5pt + palette.rule } else { none },
+        bottom: if y == rows - 1 { 0.5pt + palette.rule } else { none },
+      ),
+      inset: (x: 3pt, y: 6pt),
+      fill: none,
+      ..all.slice(0, n).map(c => text(font: fonts.furniture, size: 8pt, weight: 600, fill: palette.muted-ink)[#c]),
+      ..all.slice(n),
+    )
+  })
+}
+
 // ---- Body rules -------------------------------------------------------
 #let body-rules(doc) = {
   set text(font: fonts.body, size: BODY-SIZE, fill: palette.ink, lang: "en", hyphenate: true)
@@ -229,6 +255,24 @@
   }
 
   show image: it => align(left, box(width: 100%, it))
+
+  // Citations and bibliography (spec §5): author-year in the text, Chicago
+  // author-date, read from a .bib. The list is headed like a chapter but
+  // carries no numeral: it is not part of the argument's sequence.
+  set cite(style: "chicago-author-date")
+  set bibliography(style: "chicago-author-date", title: [References])
+  show bibliography: it => {
+    show heading: h => {
+      pagebreak(weak: true)
+      v(6mm + 11pt + 9mm)
+      set par(justify: false, leading: 0.45em, first-line-indent: 0em)
+      text(font: fonts.display, size: 26pt, weight: 500, fill: palette.ink, hyphenate: false)[#h.body]
+      v(12mm)
+    }
+    set text(size: 9.5pt, hyphenate: false)
+    set par(justify: false, leading: 0.72em, spacing: 0.9em, first-line-indent: 0em)
+    it
+  }
 
   doc
 }

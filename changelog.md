@@ -2,6 +2,14 @@
 
 All notable work on this prototype, dated, most recent first.
 
+## 2026-12-05 — The Seeds of Renaissance Manifesto as an A5 booklet, and citations in every style
+
+![Two covers and three inside pages of the manifesto booklet: a white cover with a light serif title, and a night cover in Polyamine with sunlight-yellow manifesto pages](changelog/images/2026-12-05-manifesto.png)
+
+The Seeds of Renaissance Manifesto now builds as an A5 booklet in the brand faces, in two variants from one command: a quiet one after Sylvie's Art manifesto booklet, and a bolder one with a night cover, sunlight pages for the manifesto itself and pull quotes. The text comes straight from the manifesto's Markdown and is checked word for word against the approved wording.
+
+All four styles (Review, Essay, Brief and SoR) now set author–year citations and a bibliography from a `.bib` file, and each has an example with a real table.
+
 ## 2026-10-08 — Seeds of Renaissance papers, starting with Wisdom
 
 ![Title page, contents, a chapter opening, a body page with a figure, and the back cover of the Wisdom paper in the SoR style](changelog/images/2026-10-08-sor-wisdom.png)

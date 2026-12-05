@@ -25,7 +25,7 @@ spec is:
 
 Change a value there first, then here. Implementation:
 `typst/lib/styles/sor.typ`; a paper's settings: `typst/papers/<name>.typ`;
-build: `typst/build-paper.sh <name>`.
+build: `typst/build-paper.sh <name>`. The style's example, an excerpt of the Wisdom paper with its table, citations and a bibliography, is `typst/examples/sor-example/`, built by `typst/build-examples.sh` into `output/style-sor.pdf`.
 
 ## How the paper's Markdown maps to the page
 
@@ -49,6 +49,8 @@ Markdown and fails on anything it does not recognise.
 | `*“quotation”*` + `― Name` or `- Name` | displayed quotation, Restora italic 15pt; over 60 words, 11.5pt |
 | image + `*Fig N: Title. Caption*` | plate: full block width between hairlines, "Fig. N", bold title, italic caption |
 | footnotes | at the foot, under a 22mm ink rule; marks in red Apfel |
+| `[@key]`, `[@key, 570]` + `references.bib` beside `essay.md` | author–year citation in the text, Chicago author–date; the works cited are listed under `## Bibliography`, set like hand-written references (the build fails if the paper has a `.bib` and no such part) |
+| pipe table | 8.5pt between hairlines, header row semibold, no fills (`print.md`) |
 
 ## Look decisions made while building
 

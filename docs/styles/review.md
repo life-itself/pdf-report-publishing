@@ -156,6 +156,8 @@ the header row and a 0.6pt `rule` hairline below the last row. Header in
 Work Sans 8.5pt/600; cells in DM Mono 8.5pt if numeric, Source Serif 9pt
 if textual. Numeric columns right-aligned on the decimal.
 
+**Citations and bibliography.** Author–year in the text, Chicago author–date (`(Bringhurst 2012)`, `(Alexander 1979, 570)`), read from a `.bib`: write `@key` or `@key[570]` and call `#bibliography("refs.bib")` once. The bibliography is back matter: it comes after `#backmatter` and the notes, under the unnumbered chapter opener, titled “Bibliography”. Entries in Source Serif 9pt, ragged right, unhyphenated, second lines hanging, 1em between entries. Citations are for works; the rail credit stays the place for a figure's source and the endnotes for remarks.
+
 **Inverted summary page.** Full-bleed `dark`. Furniture reversed to
 `muted` at 70% opacity. The key claim set in Source Serif 4 at 19pt in
 `dark-accent`, preceded by a 22mm × 1.2pt rule on the same line as its

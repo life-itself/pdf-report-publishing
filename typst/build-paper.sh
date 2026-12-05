@@ -21,6 +21,7 @@ cd "$ROOT"
 NAME="${1:?usage: typst/build-paper.sh <name> [paper-dir]}"
 case "$NAME" in
   wisdom) DEFAULT_SRC="../papers/wisdom" ;;
+  sor-example) DEFAULT_SRC="typst/examples/sor-example" ;;
   *) DEFAULT_SRC="" ;;
 esac
 SRC="${2:-$DEFAULT_SRC}"
@@ -30,7 +31,7 @@ SRC="${2:-$DEFAULT_SRC}"
 BUILD="typst/build/paper"
 rm -rf "$BUILD"
 mkdir -p "$BUILD" output
-cp -R "$SRC/assets" "$BUILD/assets"
+if [ -d "$SRC/assets" ]; then cp -R "$SRC/assets" "$BUILD/assets"; else mkdir -p "$BUILD/assets"; fi
 
 echo "==> frontmatter -> meta.yaml"
 python3 - "$SRC/essay.md" "$BUILD/meta.yaml" <<'PY'
@@ -41,8 +42,13 @@ if not text.startswith("---\n"):
 open(sys.argv[2], "w").write(text.split("\n---\n", 1)[0][4:] + "\n")
 PY
 
+# In-text citations ([@key]) are set from the paper's references.bib, under
+# its "## Bibliography" heading.
+BIB=""
+if [ -f "$SRC/references.bib" ]; then cp "$SRC/references.bib" "$BUILD/references.bib"; BIB="/$BUILD/references.bib"; fi
+
 echo "==> pandoc + sor.lua -> content.typ"
-SOR_ASSET_PREFIX="/$BUILD/" pandoc "$SRC/essay.md" \
+SOR_ASSET_PREFIX="/$BUILD/" SOR_BIBLIOGRAPHY="$BIB" pandoc "$SRC/essay.md" \
   -f markdown+gfm_auto_identifiers-implicit_figures \
   --lua-filter scripts/sor.lua \
   -t typst --wrap=preserve -o "$BUILD/content.body.typ"
@@ -53,7 +59,7 @@ SOR_ASSET_PREFIX="/$BUILD/" pandoc "$SRC/essay.md" \
 } > "$BUILD/content.typ"
 
 echo "==> figure bounds (to crop drawn margins)"
-FIGS=$(grep -o 'plate("[^"]*\.png"' "$BUILD/content.body.typ" | sed 's/^plate("\///; s/"$//' | sort -u)
+FIGS=$(grep -o 'plate("[^"]*\.png"' "$BUILD/content.body.typ" | sed 's/^plate("\///; s/"$//' | sort -u || true)
 python3 scripts/figure-bounds.py "$BUILD/figure-bounds.json" $FIGS
 
 # The cover is the frontmatter's cover_image (a path inside the paper's
