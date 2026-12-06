@@ -265,19 +265,21 @@
 })
 
 // ---- Openings -------------------------------------------------------------
-// kind: "prelim" (summary, preface: roman, recto), "introduction" (recto,
-// arabic numbering starts at 1), "chapter" (numbered, recto), "conclusion"
-// (recto), "back" (further reading, bibliography, appendices: new page).
+// kind: "prelim" (summary, preface: roman), "introduction", "chapter"
+// (numbered), "unnumbered" (a chapter without a number: the woodcut, no
+// numeral), "conclusion", "back" (further reading, bibliography, appendices).
+// first: the first part after the prelims, where arabic numbering starts at 1.
 #let opening(
   kind: "chapter",
   number: none,
   title: [],
   after: none,
   epigraph: none,
+  first: false,
   body,
 ) = {
   if kind == "back" { pagebreak(weak: true) } else { new-part() }
-  if kind == "introduction" {
+  if first {
     numbering-style.update("1")
     counter(page).update(1)
   }
@@ -295,7 +297,7 @@
     if number != none {
       text(font: fonts.display, size: 92pt, top-edge: "cap-height", bottom-edge: "baseline")[#number]
     }
-    if kind == "chapter" {
+    if kind in ("chapter", "unnumbered") {
       place(top + right, dx: BLOCK-W - MEASURE, dy: 4mm, image("/typst/sor-assets/woodcut-scatter.svg", width: 46mm))
     }
   })

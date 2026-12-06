@@ -7,8 +7,10 @@ carried by convention rather than markup. This filter recovers it, and fails
 loudly where a convention is broken rather than guessing:
 
   ## N. Title: after       numbered chapter (opening page, recto)
-  ## Title                 unnumbered part: prelims before the introduction,
-                           back matter after the conclusion
+  ## Title                 unnumbered part: prelims (Summary, Synopsis,
+                           Preface), back matter (Further reading,
+                           Bibliography, Appendices, Appendix A); any other
+                           is an unnumbered chapter
   ### / ####               section / sub-section
   > [!summary]             summary box ("In brief"): a callout, the
   > text                   preferred form; the older
@@ -128,7 +130,7 @@ local function chapter_parts(header)
   return num, title or rest, after
 end
 
-local FRONT = { ["summary"] = true, ["preface"] = true }
+local FRONT = { ["summary"] = true, ["synopsis"] = true, ["preface"] = true }
 local BACK_NEW_PAGE = { ["further reading"] = true, ["bibliography"] = true, ["appendices"] = true }
 -- parts whose paragraphs are entries in a list of references
 local REFERENCES = { ["further reading"] = true, ["bibliography"] = true }
@@ -200,6 +202,7 @@ function Pandoc(doc)
   local out = pandoc.List()
   local i = 1
   local in_refs = false
+  local in_body = false -- past the prelims: arabic page numbers have started
   local fig_seen = 0
 
   -- The body's text, callouts left out, to check each pull quote against.
@@ -317,16 +320,18 @@ function Pandoc(doc)
           kind = "introduction"
         elseif key == "conclusion" then
           kind = "conclusion"
-        elseif BACK_NEW_PAGE[key] then
+        elseif BACK_NEW_PAGE[key] or key:match("^appendix%f[%A]") then
           kind = "back"
         else
-          error("unrecognised part heading: " .. stringify(b.content))
+          kind = "unnumbered"
+          -- named in the build's output, so a misspelt "Bibliography" is noticed
+          io.stderr:write("unnumbered chapter: " .. stringify(b.content) .. "\n")
         end
         in_refs = REFERENCES[key] or false
         i = i + 1
         -- An opening quotation directly under a chapter title is its epigraph.
         local epigraph = "none"
-        if kind == "chapter" or kind == "introduction" or kind == "conclusion" then
+        if kind ~= "prelim" and kind ~= "back" then
           local q, attr, notes, nxt = take_quote(i)
           if q then
             epigraph = quote_call("epigraph", q, attr, notes):gsub("^#", "")
@@ -334,6 +339,11 @@ function Pandoc(doc)
           end
         end
         local args = { "kind: " .. str_lit(kind), "epigraph: " .. epigraph }
+        -- the first part after the prelims is page 1
+        if kind ~= "prelim" and not in_body then
+          in_body = true
+          table.insert(args, "first: true")
+        end
         if num then
           table.insert(args, "number: " .. num)
           table.insert(args, "title: [" .. typst_inlines(pandoc.Inlines(title)) .. "]")
