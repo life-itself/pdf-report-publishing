@@ -59,10 +59,9 @@
     rows: (
       ("Edition", [Version #fm.version. First published #fm.published by the #meta.organisation]),
       ("Authors", and-list(meta.authors)),
-      ("Thanks", if pdf.at("thanks", default: none) != none { pdf.thanks } else {
-        text(fill: rgb("#5d584f"), style: "italic")[\[Acknowledgements\]]
-      }),
-      ("Credits", pdf.at("credits", default: "")),
+      // rows with nothing to say are left out
+      ..if pdf.at("thanks", default: none) != none { (("Thanks", pdf.thanks),) },
+      ..if pdf.at("credits", default: none) != none { (("Credits", pdf.credits),) },
       ..if opt("licence") != none { (("Licence", licences.at(fm.licence, default: fm.licence)),) },
       ("Cite as", [#and-list(meta.authors.map(cite-name)) (#year). _#meta.title: #meta.subtitle._ #fm.series No. #meta.series-number. #meta.organisation.]),
       ("Online", link(site, url)),
