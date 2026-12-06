@@ -10,7 +10,8 @@
 #   2. writes the essay's frontmatter to typst/build/paper/meta.yaml
 #   3. converts essay.md to Typst with scripts/sor.lua
 #   4. compiles typst/papers/<name>.typ (or the shared typst/papers/paper.typ)
-#      to output/<name>.pdf
+#      to output/<name>.pdf, or output/<name>-sor.pdf where git already
+#      tracks an output/<name>.pdf from another build (what-is-2r)
 #
 # Fonts: the OFL faces are vendored in fonts/. Polyamine and Restora are
 # licensed, not redistributable, so they are not committed: put them in
@@ -25,6 +26,9 @@ SRC="${2:-../papers/$NAME}"
 # A paper with its own entry file uses it; any other uses the shared one.
 ENTRY="typst/papers/$NAME.typ"
 [ -f "$ENTRY" ] || ENTRY="typst/papers/paper.typ"
+
+OUT="output/$NAME.pdf"
+if [ -n "$(git ls-files "$OUT")" ]; then OUT="output/$NAME-sor.pdf"; fi
 
 BUILD="typst/build/paper"
 rm -rf "$BUILD"
@@ -72,11 +76,11 @@ echo "==> typst compile ${COVER:+(cover: ${COVER##*/})}"
 # Until Restora is installed every Restora slot warns; say it once instead.
 typst compile --font-path fonts --root . \
   ${COVER:+--input cover="$COVER"} \
-  "$ENTRY" "output/$NAME.pdf" 2>&1 \
+  "$ENTRY" "$OUT" 2>&1 \
   | awk '/unknown font family: restora/ { skip = 1; r = 1; next }
          skip && /^$/ { skip = 0; next }
          skip { next }
          { print }
          END { if (r) print "note: Restora not found; set in Fraunces instead (fonts/licensed/ or install it)" }'
 
-echo "==> done: output/$NAME.pdf"
+echo "==> done: $OUT"
