@@ -62,7 +62,11 @@
     about: series-about,
     rows: (
       ("Edition", [Version #fm.version. First published #fm.published by #meta.organisation#if opt("version_note") != none [. #fm.version_note]]),
-      ("Authors", and-list(meta.authors)),
+      ("Authors", and-list(meta.authors.map(a => {
+        // "affiliations:" in the frontmatter, besides the organisation
+        let aff = fm.at("affiliations", default: (:)).at(a, default: none)
+        if aff != none { a + " (also " + aff + ")" } else { a }
+      }))),
       // rows with nothing to say are left out
       ..if pdf.at("thanks", default: none) != none { (("Thanks", pdf.thanks),) },
       ..if pdf.at("credits", default: none) != none { (("Credits", pdf.credits),) },

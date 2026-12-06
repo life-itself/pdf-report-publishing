@@ -50,7 +50,8 @@ local ASSET_PREFIX = os.getenv("SOR_ASSET_PREFIX") or "/typst/build/paper/"
 local function typst_inlines(inlines)
   -- Render inlines to Typst markup by round-tripping through the writer.
   local doc = pandoc.Pandoc({ pandoc.Plain(inlines) })
-  return (pandoc.write(doc, "typst"):gsub("%s+$", ""))
+  -- One line: a heading that wraps in the Typst source loses its second half.
+  return (pandoc.write(doc, "typst", { wrap_text = "none" }):gsub("%s+$", ""))
 end
 
 local function typst_blocks(blocks)
