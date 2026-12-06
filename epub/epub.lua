@@ -497,6 +497,7 @@ function Pandoc(doc)
 
   local function no_raw(x)
     if x.text:match("^<!%-%-") then return {} end
+    if x.t == "RawInline" and x.text:match("^<br%s*/?>$") then return pandoc.LineBreak() end -- in a table cell, as in the PDF
     error("raw HTML is not part of the paper markup: " .. x.text:sub(1, 80))
   end
   out = pandoc.Blocks(out):walk({ RawInline = no_raw, RawBlock = no_raw })
