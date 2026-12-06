@@ -47,6 +47,8 @@ epub/build-epub.sh tech     # the same paper as an EPUB: output/tech.epub (gitig
 
 EPUB: pandoc with `epub/epub.lua` and `epub/epub.css`, from the same `essay.md`. The filter follows the conventions of `scripts/sor.lua`: a new block type goes in both. Keep the stylesheet small and leave font, text colour and background to the reader; never embed Polyamine or Restora. The build runs its own checks, and `epubcheck` when it is installed. From a worktree, pass the paper's folder as the second argument.
 
+The whole route for an SoR paper (text, PDF, EPUB, website) is a skill in the papers repo: `../papers/skills/publish-a-paper/SKILL.md`. New machine: `../papers/docs/setup.md`; `../papers/scripts/check-setup.sh` lists what is missing.
+
 SoR papers need Polyamine and Restora, which are licensed and never
 committed: see `fonts/README.md`.
 
