@@ -15,3 +15,8 @@ fonts/licensed/
 
 # Paper PDFs are build products; the exemplar copy lives in the design repo
 output/wisdom.pdf
+# any SoR paper built from ../papers (typst/build-paper.sh <name>)
+output/tech.pdf
+output/metacrisis.pdf
+output/how.pdf
+output/what-is-2r.pdf

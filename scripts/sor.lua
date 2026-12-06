@@ -10,9 +10,12 @@ loudly where a convention is broken rather than guessing:
   ## Title                 unnumbered part: prelims before the introduction,
                            back matter after the conclusion
   ### / ####               section / sub-section
-  <aside class="section-summary"> ... </aside>
-                           summary box (bold in the source, so it still reads
-                           as distinct where the class is ignored)
+  > [!summary]             summary box ("In brief"): a callout, the
+  > text                   preferred form; the older
+                           <aside class="section-summary"> ... </aside>
+                           still works
+  > [!pull]                pull quote: words lifted from the body; the build
+  > text                   fails if they are not in the body verbatim
   > quote                  displayed quotation (the preferred form): a blockquote,
   >                        whose last paragraph, if it opens with a dash
   > — Name                 ("— Name"), is the attribution
@@ -165,6 +168,29 @@ end
 
 -- ---- Main pass -----------------------------------------------------------
 
+-- "> [!type] optional title" as the first line of a blockquote: returns
+-- type and the blockquote's blocks with that marker removed.
+local function callout(b)
+  if b.t ~= "BlockQuote" or #b.content == 0 or b.content[1].t ~= "Para" then return nil end
+  local first = b.content[1].content
+  if #first == 0 or first[1].t ~= "Str" then return nil end
+  local kind = first[1].text:match("^%[!(%w+)%][+-]?$")
+  if not kind then return nil end
+  -- drop the marker and the rest of its line (a title, unused in print)
+  local k = 2
+  while k <= #first and first[k].t ~= "SoftBreak" and first[k].t ~= "LineBreak" do k = k + 1 end
+  local rest = pandoc.List()
+  for j = k + 1, #first do rest:insert(first[j]) end
+  local blocks = pandoc.List()
+  if #trim_inlines(rest) > 0 then blocks:insert(pandoc.Para(trim_inlines(rest))) end
+  for j = 2, #b.content do blocks:insert(b.content[j]) end
+  return kind:lower(), blocks
+end
+
+local function norm(s)
+  return (s:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""):lower())
+end
+
 local function header_label(h)
   return h.identifier ~= "" and (" <" .. h.identifier .. ">") or ""
 end
@@ -175,6 +201,13 @@ function Pandoc(doc)
   local i = 1
   local in_refs = false
   local fig_seen = 0
+
+  -- The body's text, pull quotes left out, to check each pull quote against.
+  local body_parts = {}
+  for _, b in ipairs(blocks) do
+    if callout(b) ~= "pull" then body_parts[#body_parts + 1] = stringify(b) end
+  end
+  local body_text = norm(table.concat(body_parts, " "))
 
   local function attribution_after(idx)
     -- A one-item list straight after the quotation is its attribution.
@@ -245,6 +278,22 @@ function Pandoc(doc)
       if i > #blocks then error("section-summary aside is never closed") end
       i = i + 1
       out:insert(raw("#summary[\n" .. typst_blocks(unstrong(inner)) .. "\n]"))
+
+    elseif callout(b) then
+      local kind, inner = callout(b)
+      if kind == "summary" then
+        out:insert(raw("#summary[\n" .. typst_blocks(unstrong(inner)) .. "\n]"))
+      elseif kind == "pull" then
+        local words = stringify(inner):gsub("^[“\"]", ""):gsub("[”\"]$", "")
+        -- the closing stop may differ from the body's ("logics:" -> "logics.")
+        if not body_text:find(norm(words):gsub("[%.,;:!?]+$", ""), 1, true) then
+          error("pull quote not found verbatim in the body: " .. words)
+        end
+        out:insert(raw("#pull-quote[" .. typst_blocks(inner) .. "]"))
+      else
+        error("unrecognised callout: [!" .. kind .. "]")
+      end
+      i = i + 1
 
     elseif b.t == "Header" and b.level == 2 then
       local key = stringify(b.content):lower()

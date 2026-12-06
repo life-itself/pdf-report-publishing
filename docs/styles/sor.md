@@ -34,21 +34,24 @@ Markdown and fails on anything it does not recognise.
 
 | Markdown | Becomes |
 |---|---|
-| frontmatter | title page, imprint, running heads, colophon: `title`, `subtitle`, `series`, `series_number`, `subseries`, `part`, `authors`, `organisation`, `version`, `published`, `year`, `url`, `licence` |
+| frontmatter | title page, imprint, running heads, colophon: `title`, `subtitle`, `series`, `series_number`, `subseries`, `part`, `authors`, `organisation`, `version`, `published`, `year`, `url`, `licence` (`subseries`/`part`, `url`, `licence`, `blurb` optional) |
 | frontmatter `cover_image` | page 1, full bleed |
 | frontmatter `pdf:` block | text only the PDF uses: `series_about`, `thanks`, `credits`, `back_blurb`, `back_about` (blank lines make paragraphs). Plain text, no Markdown |
 | `## Summary`, `## Preface` | prelims: opening on a recto, roman folios |
 | `## Annotated contents` + nested list with `— summary` | contents page: entries, summaries, page numbers, links |
 | `## Introduction` | opening on a recto, arabic folio 1 |
 | `## N. Title: after` | chapter opening: numeral, woodcut, "Chapter N", title, the part after the colon (or after a `?`) in italic |
-| first `*“quotation”*` straight under a chapter heading | its epigraph |
+| first quotation (blockquote or `*“quotation”*`) straight under a chapter heading | its epigraph |
 | `## Conclusion` | opening on a recto |
 | `## Further reading`, `## Bibliography`, `## Appendices` | new page; paragraphs in the first two set as references with hanging lines |
 | `###`, `####` | section (Restora 19pt), sub-section (Restora 14pt medium) |
-| `<aside class="section-summary">` | summary box, "In brief" on the rule |
-| `*“quotation”*` + `― Name` or `- Name` | displayed quotation, Restora italic 15pt; over 60 words, 11.5pt |
+| `> [!summary]` callout (older form: `<aside class="section-summary">`) | summary box, "In brief" on the rule |
+| `> [!pull]` callout | pull quote: Restora roman 17pt, 12mm ink rule above, hanging into the side column, no marks. The build fails if the words are not in the body |
+| blockquote ending `> — Name`, or `*“quotation”*` + `― Name` or `- Name` | displayed quotation, Restora italic 15pt; over 60 words, 11.5pt |
 | image + `*Fig N: Title. Caption*` | plate: full block width between hairlines, "Fig. N", bold title, italic caption |
 | footnotes | at the foot, under a 22mm ink rule; marks in red Apfel |
+
+The paper-side spec of this markup, shared with the website, is `papers/docs/paper-markup.md`.
 
 ## Look decisions made while building
 

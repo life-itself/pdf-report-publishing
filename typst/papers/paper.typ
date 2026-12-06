@@ -1,8 +1,11 @@
-// Seeds of Renaissance No. 6: Wisdom and Wanting What's Good.
+// Any Seeds of Renaissance paper without an entry file of its own.
 //
-// Built by `typst/build-paper.sh wisdom`, which reads the text from the
-// papers repo (wisdom/essay.md), converts it with scripts/sor.lua and puts
+// Built by `typst/build-paper.sh <name>`, which reads the text from the
+// papers repo (<name>/essay.md), converts it with scripts/sor.lua and puts
 // the result, the frontmatter and the figures in typst/build/paper/.
+//
+// Optional frontmatter (subseries, part, licence, url, blurb, pdf:) is
+// left out of the pages where a paper does not have it.
 //
 // Everything written comes from the essay's frontmatter: title-page fields
 // at the top level, text only the PDF uses under `pdf:`. This file holds
@@ -12,17 +15,19 @@
 
 #let fm = yaml("/typst/build/paper/meta.yaml")
 #let pdf = fm.at("pdf", default: (:))
+#let opt(k) = fm.at(k, default: none)
 #let meta = (
   title: fm.title,
   subtitle: fm.subtitle,
   series-number: str(fm.series_number),
-  subseries: fm.subseries,
-  part: str(fm.part),
+  subseries: opt("subseries"),
+  part: str(fm.at("part", default: "")),
   authors: fm.authors,
   organisation: fm.organisation,
 )
 #let year = str(fm.year)
-#let url = fm.url.replace(regex("^https?://"), "")
+#let site = fm.at("url", default: "https://seedsofrenaissance.org/papers")
+#let url = site.replace(regex("^https?://"), "")
 #let cover = sys.inputs.at("cover", default: none)
 
 // "Rufus Pollock" -> "Pollock, R."
@@ -30,6 +35,8 @@
   let parts = n.split(" ")
   parts.last() + ", " + parts.first().first() + "."
 }
+// "A", "A and B", "A, B and C"
+#let and-list(xs) = if xs.len() < 3 { xs.join(" and ") } else { xs.slice(0, -1).join(", ") + " and " + xs.last() }
 #let licences = (
   "CC BY 4.0": [© #year the authors. Published under a Creative Commons Attribution 4.0 International licence (CC BY 4.0): you may share and adapt this work for any purpose, provided you credit the authors and link to the licence. #link("https://creativecommons.org/licenses/by/4.0/")[creativecommons.org/licenses/by/4.0]],
 )
@@ -51,22 +58,22 @@
     about: series-about,
     rows: (
       ("Edition", [Version #fm.version. First published #fm.published by the #meta.organisation]),
-      ("Authors", meta.authors.join(" and ")),
+      ("Authors", and-list(meta.authors)),
       ("Thanks", if pdf.at("thanks", default: none) != none { pdf.thanks } else {
         text(fill: rgb("#5d584f"), style: "italic")[\[Acknowledgements\]]
       }),
       ("Credits", pdf.at("credits", default: "")),
-      ("Licence", licences.at(fm.licence, default: fm.licence)),
-      ("Cite as", [#meta.authors.map(cite-name).join(" and ") (#year). _#meta.title: #meta.subtitle._ #fm.series No. #meta.series-number. #meta.organisation.]),
-      ("Online", link(fm.url, url)),
+      ..if opt("licence") != none { (("Licence", licences.at(fm.licence, default: fm.licence)),) },
+      ("Cite as", [#and-list(meta.authors.map(cite-name)) (#year). _#meta.title: #meta.subtitle._ #fm.series No. #meta.series-number. #meta.organisation.]),
+      ("Online", link(site, url)),
     ),
   ),
   back: (
-    blurb: pdf.at("back_blurb", default: fm.blurb),
+    blurb: pdf.at("back_blurb", default: fm.at("blurb", default: "")),
     about: paras(pdf.at("back_about", default: "")),
     colophon: (
       fm.series + " · No. " + meta.series-number,
-      meta.subseries + " · Part " + meta.part + " · v" + str(fm.version) + " · " + year,
+      (if meta.subseries != none { meta.subseries + " · Part " + meta.part + " · " } else { "" }) + "v" + str(fm.version) + " · " + year,
       url,
     ),
   ),

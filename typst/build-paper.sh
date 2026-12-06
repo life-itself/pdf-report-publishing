@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build a Seeds of Renaissance paper in the sor style.
 #
-# Usage:  typst/build-paper.sh wisdom [path/to/paper-dir]
+# Usage:  typst/build-paper.sh <name> [path/to/paper-dir]   (default ../papers/<name>)
 #
 # The paper's text lives in its own repo (default for wisdom:
 # ../papers/wisdom, holding essay.md and assets/). This script:
@@ -9,7 +9,8 @@
 #   1. copies the paper's assets into typst/build/paper/
 #   2. writes the essay's frontmatter to typst/build/paper/meta.yaml
 #   3. converts essay.md to Typst with scripts/sor.lua
-#   4. compiles typst/papers/<name>.typ to output/<name>.pdf
+#   4. compiles typst/papers/<name>.typ (or the shared typst/papers/paper.typ)
+#      to output/<name>.pdf
 #
 # Fonts: the OFL faces are vendored in fonts/. Polyamine and Restora are
 # licensed, not redistributable, so they are not committed: put them in
@@ -19,13 +20,11 @@ ROOT="$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)"  # CDPATH= : cd would print 
 cd "$ROOT"
 
 NAME="${1:?usage: typst/build-paper.sh <name> [paper-dir]}"
-case "$NAME" in
-  wisdom) DEFAULT_SRC="../papers/wisdom" ;;
-  *) DEFAULT_SRC="" ;;
-esac
-SRC="${2:-$DEFAULT_SRC}"
-[ -n "$SRC" ] && [ -f "$SRC/essay.md" ] || { echo "no essay.md in '${SRC}'" >&2; exit 1; }
-[ -f "typst/papers/$NAME.typ" ] || { echo "no typst/papers/$NAME.typ" >&2; exit 1; }
+SRC="${2:-../papers/$NAME}"
+[ -f "$SRC/essay.md" ] || { echo "no essay.md in '${SRC}'" >&2; exit 1; }
+# A paper with its own entry file uses it; any other uses the shared one.
+ENTRY="typst/papers/$NAME.typ"
+[ -f "$ENTRY" ] || ENTRY="typst/papers/paper.typ"
 
 BUILD="typst/build/paper"
 rm -rf "$BUILD"
@@ -47,13 +46,13 @@ SOR_ASSET_PREFIX="/$BUILD/" pandoc "$SRC/essay.md" \
   --lua-filter scripts/sor.lua \
   -t typst --wrap=preserve -o "$BUILD/content.body.typ"
 {
-  echo '#import "/typst/lib/styles/sor.typ": opening, contents-page, summary, quotation, epigraph, plate, reference'
+  echo '#import "/typst/lib/styles/sor.typ": opening, contents-page, summary, pull-quote, quotation, epigraph, plate, reference'
   echo
   cat "$BUILD/content.body.typ"
 } > "$BUILD/content.typ"
 
 echo "==> figure bounds (to crop drawn margins)"
-FIGS=$(grep -o 'plate("[^"]*\.png"' "$BUILD/content.body.typ" | sed 's/^plate("\///; s/"$//' | sort -u)
+FIGS=$(grep -o 'plate("[^"]*\.png"' "$BUILD/content.body.typ" | sed 's/^plate("\///; s/"$//' | sort -u || true)  # none is fine
 python3 scripts/figure-bounds.py "$BUILD/figure-bounds.json" $FIGS
 
 # The cover is the frontmatter's cover_image (a path inside the paper's
@@ -73,7 +72,7 @@ echo "==> typst compile ${COVER:+(cover: ${COVER##*/})}"
 # Until Restora is installed every Restora slot warns; say it once instead.
 typst compile --font-path fonts --root . \
   ${COVER:+--input cover="$COVER"} \
-  "typst/papers/$NAME.typ" "output/$NAME.pdf" 2>&1 \
+  "$ENTRY" "output/$NAME.pdf" 2>&1 \
   | awk '/unknown font family: restora/ { skip = 1; r = 1; next }
          skip && /^$/ { skip = 0; next }
          skip { next }

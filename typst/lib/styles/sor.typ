@@ -48,6 +48,7 @@
   h3: 14pt,
   standfirst: 13pt,
   quote: 15pt,
+  pull: 17pt,
   epigraph: 11.5pt,
   body: 10.5pt,
   summary: 9.5pt,
@@ -170,6 +171,24 @@
     },
   )
 }
+
+// Pull quote: words lifted from the text nearby, in Restora roman at
+// display size, hanging into the side column under a short ink rule. No
+// quotation marks and no attribution: the type change is the quotation
+// mark. Upright, so it is never mistaken for a quotation (italic).
+#let pull-quote(body) = block(
+  width: MEASURE + 22mm,
+  above: LH * 1.5,
+  below: LH * 1.5,
+  breakable: false,
+  {
+    line(length: 12mm, stroke: 0.8pt + colour.ink)
+    v(8pt)
+    set par(justify: false, leading: lead(size.pull, 22pt), first-line-indent: 0pt)
+    set text(font: fonts.quote, size: size.pull, hyphenate: false)
+    body
+  },
+)
 
 // The chapter's epigraph, set by opening(): indented under the title.
 #let epigraph(body, attribution: none) = block(
@@ -354,7 +373,9 @@
     set par(leading: lead(size.standfirst, 17pt))
     text(font: fonts.quote, size: size.standfirst)[#meta.subtitle]
   }))
-  place(top + left, dx: M.inner, dy: 124mm, lbl[#meta.subseries · Part #meta.part])
+  if meta.at("subseries", default: none) != none {
+    place(top + left, dx: M.inner, dy: 124mm, lbl[#meta.subseries · Part #meta.part])
+  }
   place(bottom + left, dx: M.inner, dy: -34mm, {
     text(size: 11pt, weight: 500)[#meta.authors.join(" & ")]
     linebreak()

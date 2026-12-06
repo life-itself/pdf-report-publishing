@@ -133,6 +133,20 @@ A **title/colophon page** (page 2, after the cover) carries what the cover
 does not: title and subtitle repeated smaller, authors, date, and a licence
 line.
 
+## SoR papers mark pull quotes inline, checked against the body
+
+**2026-12-06.** For Seeds of Renaissance papers, pull quotes and summary
+boxes are callouts in the essay itself (`> [!pull]`, `> [!summary]`), as
+set out in `papers/docs/paper-markup.md`, and the website reads the same
+markup. This narrows the sidecar decision below for these papers. Its two
+reasons no longer hold there: the essay is edited in the papers repo, not
+re-exported from Google Docs, and `scripts/sor.lua` fails the build when a
+pull quote's words are not in the body, so a copy cannot drift. The 2R
+essay style keeps its sidecar.
+
+Cost: the quote's words are written twice in the file, and an author has to
+choose where it sits. Gain: one file carries everything both outputs need.
+
 ## Editorial marks live in a sidecar, not inline
 
 **2026-08-16.** Standfirsts and pull quotes are marked in
