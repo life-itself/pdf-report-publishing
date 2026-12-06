@@ -242,11 +242,12 @@
 
 // A bitmap is never shown at under MIN-PPI pixels to the inch: a small one
 // is narrower than the column rather than blurred. Nor is one taller than
-// MAX-H. Those named in the frontmatter's pdf: wide_figures have lettering
+// MAX-H, or the frontmatter's pdf: figure_height (in mm). Those named in the frontmatter's pdf: wide_figures have lettering
 // too small for the column, so they run across the side column, whatever
 // their resolution.
 #let MIN-PPI = 150
 #let MAX-H = 130mm
+#let max-height = state("sor-max-height", MAX-H)
 #let wide-figures = state("sor-wide-figures", ())
 #let plate-width(path) = {
   let name = path.split("/").last()
@@ -254,10 +255,10 @@
   let b = figure-bounds.get().at(name, default: none)
   if b == none {
     let s = measure(image(path))
-    return calc.min(MEASURE, MAX-H * (s.width / s.height))
+    return calc.min(MEASURE, max-height.get() * (s.width / s.height))
   }
   let (x0, y0, x1, y1, ..) = b
-  calc.min(MEASURE, (x1 - x0) / MIN-PPI * 1in, MAX-H * (x1 - x0) / (y1 - y0))
+  calc.min(MEASURE, (x1 - x0) / MIN-PPI * 1in, max-height.get() * (x1 - x0) / (y1 - y0))
 }
 
 // With neither title nor caption the figure is bare: no caption row.
@@ -278,6 +279,26 @@
     )
   }))
 }
+
+// A table, with its title above it. Wide (cells that run to paragraphs): it
+// takes the side column too. It may break between rows, never inside one,
+// and its header repeats.
+#let data-table(title: none, wide: false, body) = block(
+  width: if wide { BLOCK-W } else { MEASURE },
+  above: LH,
+  below: LH,
+  breakable: true,
+  {
+    set align(left)
+    set table.cell(breakable: false)
+    show figure: set block(breakable: true, above: 0pt, below: 0pt)
+    show figure: set align(left)
+    if title != none {
+      block(below: 2.5mm, sticky: true, text(size: size.caption, weight: 600, hyphenate: false, title))
+    }
+    body
+  },
+)
 
 // An entry in a reading list or the bibliography: second lines hang.
 #let reference(body) = block(above: 8pt, below: 8pt, {
@@ -512,7 +533,7 @@
   // Footnotes: marks in red Apfel; notes under a short ink rule, numbers hanging.
   show footnote: set text(fill: colour.red, font: fonts.label, weight: 700, number-type: "lining")
   // a hair of space, so two marks in a row read as 19 20, not 1920
-  show footnote: it => h(1.2pt, weak: true) + it
+  show footnote: it => sym.wj + h(1.2pt, weak: true) + sym.wj + it // joined, so a mark never wraps alone
   set super(size: 6pt)
   set footnote.entry(
     separator: line(length: 22mm, stroke: 0.5pt + colour.ink),
@@ -558,7 +579,7 @@
 // part, authors, organisation). cover: a finished image, placed as page 1.
 // imprint: (about: content, rows: ((label, content), ...)).
 // back: (blurb, about, colophon: (line, ...)).
-#let paper(meta: (:), cover: none, imprint: none, back: none, figures: (:), wide: (), doc) = {
+#let paper(meta: (:), cover: none, imprint: none, back: none, figures: (:), wide: (), figure-height: none, doc) = {
   set document(title: meta.title, author: meta.authors)
   set page(
     width: A4.width,
@@ -570,6 +591,7 @@
   show: body-rules
   figure-bounds.update(figures)
   wide-figures.update(wide)
+  if figure-height != none { max-height.update(figure-height * 1mm) }
 
   if cover != none {
     page(margin: 0pt, image(cover, width: 100%, height: 100%, fit: "cover"))

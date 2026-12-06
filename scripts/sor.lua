@@ -31,6 +31,9 @@ loudly where a convention is broken rather than guessing:
                            alt text is its title, and a long one (a
                            description) is not printed: the figure is bare
   image + "*Caption*"      the same without a number: an all-italic paragraph
+  "*Table N: Title*" + table
+                           table with its title; long cells make it wide;
+                           <br> breaks a line inside a cell
   annotated contents list  the paper's contents page, with page numbers
   <!-- ... -->             dropped
 
@@ -200,6 +203,33 @@ local function callout(b)
   return kind:lower(), blocks
 end
 
+-- A table, with its title where a "*Table N: Title*" line stands above it.
+-- Where cells run to paragraphs it takes the side column too.
+local WIDE_CELL = 150 -- characters
+local function table_call(tbl, title)
+  local longest = 0
+  for _, body in ipairs(tbl.bodies) do
+    for _, row in ipairs(body.body) do
+      for _, c in ipairs(row.cells) do longest = math.max(longest, utf8.len(stringify(c.contents)) or 0) end
+    end
+  end
+  tbl = tbl:walk({
+    RawInline = function(x) if x.format == "html" and x.text:match("^<br%s*/?>$") then return pandoc.LineBreak() end end,
+  })
+  return string.format("#data-table(title: %s, wide: %s)[\n%s\n]",
+    title and ("[" .. typst_inlines(title) .. "]") or "none", tostring(longest > WIDE_CELL), typst_blocks({ tbl }))
+end
+
+local function is_table_title(b)
+  return b and b.t == "Para" and #b.content == 1 and b.content[1].t == "Emph"
+    and stringify(b.content):match("^Table%s+%d+")
+end
+
+local function word_count(s)
+  local _, n = s:gsub("%S+", "")
+  return n
+end
+
 local function norm(s)
   return (s:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""):lower())
 end
@@ -212,8 +242,9 @@ function Pandoc(doc)
   local blocks = doc.blocks
   local out = pandoc.List()
   local i = 1
-  local in_refs = false
+  local in_refs, in_bib = false, false
   local in_body = false -- past the prelims: arabic page numbers have started
+  local in_back = false -- back matter: quotations are set at the smaller size
   local fig_seen = 0
 
   -- The body's text, callouts left out, to check each pull quote against.
@@ -233,13 +264,13 @@ function Pandoc(doc)
   end
 
   local function quote_call(fn, q, attr, notes)
-    q = strip_trailing_dash(q)
-    local body = typst_inlines(q) .. (notes and #notes > 0 and typst_inlines(notes) or "")
+    local body = q.blocks and typst_blocks(q.blocks) or nil
+    q = q.blocks and pandoc.Inlines(stringify(q.blocks)) or strip_trailing_dash(q)
+    body = (body or typst_inlines(q)) .. (notes and #notes > 0 and typst_inlines(notes) or "")
     local a = attr and #attr > 0 and ("[" .. typst_inlines(strip_dash(attr)) .. "]") or "none"
     -- Past a few lines a quotation is set smaller: a pull quote's size
     -- does not hold over a paragraph.
-    local _, words = stringify(q):gsub("%S+", "")
-    local long = (fn == "quotation" and words > 60) and ", long: true" or ""
+    local long = (fn == "quotation" and (in_back or word_count(stringify(q)) > 60)) and ", long: true" or ""
     return string.format("#%s(attribution: %s%s)[%s]", fn, a, long, body)
   end
 
@@ -257,6 +288,10 @@ function Pandoc(doc)
         paras:remove(#paras)
       end
       local q = pandoc.List()
+      -- a quotation holding more than paragraphs (a list) keeps its blocks
+      if paras:find_if(function(x) return x.t ~= "Para" end) then
+        return { blocks = paras }, attr, pandoc.List(), idx + 1
+      end
       for k, para in ipairs(paras) do
         if k > 1 then q:insert(pandoc.LineBreak()); q:insert(pandoc.LineBreak()) end
         for _, x in ipairs(para.content or {}) do q:insert(x) end
@@ -267,6 +302,8 @@ function Pandoc(doc)
     if not q then return nil end
     local notes, after = split_notes(rest)
     local attr = strip_dash(after)
+    -- running text after the quoted words: a paragraph, not a quotation
+    if word_count(stringify(attr)) > 20 then return nil end
     local nxt = idx + 1
     if #attr == 0 then
       local a, n = attribution_after(idx + 1)
@@ -339,6 +376,8 @@ function Pandoc(doc)
           io.stderr:write("unnumbered chapter: " .. stringify(b.content) .. "\n")
         end
         in_refs = REFERENCES[key] or false
+        in_bib = key == "bibliography"
+        in_back = kind == "back"
         i = i + 1
         -- An opening quotation directly under a chapter title is its epigraph.
         local epigraph = "none"
@@ -347,6 +386,12 @@ function Pandoc(doc)
           if q then
             epigraph = quote_call("epigraph", q, attr, notes):gsub("^#", "")
             i = nxt
+            -- a second blockquote straight after is an epigraph too
+            while blocks[i] and blocks[i].t == "BlockQuote" and not callout(blocks[i]) do
+              q, attr, notes, nxt = take_quote(i)
+              epigraph = epigraph .. " + " .. quote_call("epigraph", q, attr, notes):gsub("^#", "")
+              i = nxt
+            end
           end
         end
         local args = { "kind: " .. str_lit(kind), "epigraph: " .. epigraph }
@@ -370,6 +415,14 @@ function Pandoc(doc)
     elseif b.t == "Header" and (b.level == 3 or b.level == 4) then
       out:insert(raw(string.rep("=", b.level - 1) .. " " .. typst_inlines(b.content) .. header_label(b)))
       i = i + 1
+
+    elseif b.t == "Table" then
+      out:insert(raw(table_call(b)))
+      i = i + 1
+
+    elseif is_table_title(b) and blocks[i + 1] and blocks[i + 1].t == "Table" then
+      out:insert(raw(table_call(blocks[i + 1], b.content[1].content)))
+      i = i + 2
 
     elseif b.t == "Figure" or (b.t == "Para" and #b.content == 1 and b.content[1].t == "Image") then
       local img
@@ -415,7 +468,7 @@ function Pandoc(doc)
         end
         i = i + 1
       elseif nxt and nxt.t == "Para" and #trim_inlines(nxt.content) == 1 and nxt.content[1].t == "Emph"
-          and not quote_parts(nxt) then
+          and not quote_parts(nxt) and not is_table_title(nxt) then
         -- "*Perugino, 1481: linear perspective*": a caption without a number
         title = nxt.content[1].content
         if is_long(title) then title, caption = nil, title end
@@ -435,8 +488,9 @@ function Pandoc(doc)
       if q then
         out:insert(raw(quote_call("quotation", q, attr, notes)))
         i = nxt
-      elseif in_refs and b.t == "Para" and stringify(b.content):sub(1, 80):match("%d%d%d%d") then
-        -- an entry has its year near the start; anything else is prose
+      elseif in_refs and b.t == "Para" and (in_bib or stringify(b.content):sub(1, 80):match("%d%d%d%d")) then
+        -- all of a bibliography is entries; in further reading an entry has
+        -- its year near the start, and anything else is prose
         -- reading lists and references hang their second lines
         out:insert(raw("#reference[" .. typst_inlines(b.content) .. "]"))
         i = i + 1

@@ -57,6 +57,7 @@
   cover: cover,
   figures: json("/typst/build/paper/figure-bounds.json"),
   wide: pdf.at("wide_figures", default: ()),
+  figure-height: pdf.at("figure_height", default: none),
   imprint: (
     about: series-about,
     rows: (

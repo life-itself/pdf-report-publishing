@@ -50,7 +50,7 @@ SOR_ASSET_PREFIX="/$BUILD/" pandoc "$SRC/essay.md" \
   --lua-filter scripts/sor.lua \
   -t typst --wrap=preserve -o "$BUILD/content.body.typ"
 {
-  echo '#import "/typst/lib/styles/sor.typ": opening, contents-page, summary, pull-quote, quotation, epigraph, plate, reference'
+  echo '#import "/typst/lib/styles/sor.typ": opening, contents-page, summary, pull-quote, quotation, epigraph, plate, data-table, reference'
   echo
   cat "$BUILD/content.body.typ"
 } > "$BUILD/content.typ"

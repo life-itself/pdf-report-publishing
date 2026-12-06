@@ -36,7 +36,7 @@ Markdown and fails on anything it does not recognise.
 |---|---|
 | frontmatter | title page, imprint, running heads, colophon: `title`, `subtitle`, `series`, `series_number`, `subseries`, `part`, `authors`, `organisation`, `version`, `published`, `year`, `url`, `licence` (`subseries`/`part`, `url`, `licence`, `blurb`, `version_note`, `running_title` optional; `running_title` stands in for a long title in the running heads; `version_note`, such as "Draft, still under revision", goes on the title page and in the imprint's Edition row) |
 | frontmatter `cover_image` | page 1, full bleed |
-| frontmatter `pdf:` block | text only the PDF uses: `series_about`, `thanks`, `credits`, `back_blurb`, `back_about`, `wide_figures` (blank lines make paragraphs). Plain text, no Markdown |
+| frontmatter `pdf:` block | text only the PDF uses: `series_about`, `thanks`, `credits`, `back_blurb`, `back_about`, `wide_figures`, `figure_height` (blank lines make paragraphs). Plain text, no Markdown |
 | `## Summary`, `## Synopsis`, `## Preface` | prelims: roman folios |
 | `## Annotated contents` + nested list with `— summary`, or `## Contents` + the list alone | contents page: entries, summaries, page numbers, links |
 | `## Introduction` | opening without a number. The first part after the prelims, whatever it is, is arabic folio 1 |
@@ -50,7 +50,10 @@ Markdown and fails on anything it does not recognise.
 | `> [!pull]` callout | pull quote: as a displayed quotation (Restora italic 15pt, hanging into the side column; `--print-quote` in the design system), no attribution. The build fails if the words are not in the body |
 | blockquote ending `> — Name`, or `*“quotation”*` + `― Name` or `- Name` | displayed quotation, Restora italic 15pt; over 60 words, 11.5pt |
 | image + `*Fig N: Title. Caption*` | plate: full block width between hairlines, "Fig. N", bold title, italic caption |
-| the same, details | a first sentence over 12 words is caption, not bold title. With no `Fig N` line, a short alt text is the title; a long one is a description and the figure is bare and unnumbered. A bitmap is never shown at under 150 pixels to the inch, so a small one is narrower than the column; none is taller than 130mm. An all-italic line under an image is a caption without a number. Figures named in `pdf: wide_figures` (small lettering) run across the side column |
+| the same, details | a first sentence over 12 words is caption, not bold title. With no `Fig N` line, a short alt text is the title; a long one is a description and the figure is bare and unnumbered. A bitmap is never shown at under 150 pixels to the inch, so a small one is narrower than the column; none is taller than 130mm, or `pdf: figure_height` (mm). An all-italic line under an image is a caption without a number. Figures named in `pdf: wide_figures` (small lettering) run across the side column |
+| `*Table N: Title*` + pipe table | table under its title. With a cell over 150 characters it takes the side column too. Rows never break; the header repeats on the next page; the dashes in the `---` row set column widths; `<br>` breaks a line in a cell |
+| second blockquote straight after an epigraph | an epigraph too |
+| quotation in the back matter | 11.5pt, whatever its length |
 | footnotes | at the foot, under a 22mm ink rule; marks in red Apfel |
 
 The paper-side spec of this markup, shared with the website, is `papers/docs/paper-markup.md`.
