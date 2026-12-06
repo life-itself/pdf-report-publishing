@@ -113,7 +113,7 @@
   else { "" }
 }
 #let fit-head(chapter, room) = {
-  if measure(lbl(chapter)).width <= room { return chapter }
+  if measure(lbl(chapter)).width <= room { return lbl(chapter) }
   let words = plain-text(chapter).split(" ").filter(w => w != "")
   while words.len() > 1 {
     words = words.slice(0, -1)
@@ -240,9 +240,19 @@
   ))
 }
 
+// A bitmap is never shown at under MIN-PPI pixels to the inch: a small one
+// is narrower than the column rather than blurred.
+#let MIN-PPI = 150
+#let plate-width(path) = {
+  let b = figure-bounds.get().at(path.split("/").last(), default: none)
+  if b == none { MEASURE } else { calc.min(MEASURE, (b.at(2) - b.at(0)) / MIN-PPI * 1in) }
+}
+
+// Without a number the figure is bare: no caption row.
 #let plate(path, number: none, title: none, caption: none) = {
   block(above: LH, below: LH, breakable: false, block(width: BLOCK-W, {
-    block(width: MEASURE, cropped(path, MEASURE))
+    context block(width: MEASURE, cropped(path, plate-width(path)))
+    if number == none { return }
     v(3mm, weak: true)
     grid(
       columns: (14mm, MEASURE),
@@ -393,6 +403,11 @@
     text(size: 11pt, weight: 500)[#meta.authors.join(" & ")]
     linebreak()
     lbl(meta.organisation)
+    // e.g. "v1.0a2 · June 2024 · Draft, still under revision"
+    if meta.at("version-note", default: none) != none {
+      linebreak()
+      lbl(meta.version-note)
+    }
   })
 })
 
@@ -538,7 +553,7 @@
     height: A4.height,
     fill: colour.page,
     margin: (left: M.inner, right: A4.width - M.inner - MEASURE, top: M.top, bottom: M.bottom),
-    foreground: furniture(meta.title),
+    foreground: furniture(meta.at("running-title", default: meta.title)),
   )
   show: body-rules
   figure-bounds.update(figures)

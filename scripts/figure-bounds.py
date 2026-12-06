@@ -4,7 +4,8 @@ the white margin the figure was drawn with.
 SoR figures are drawn with a margin so they stand alone when shared; on the
 page that margin pushes the figure in from the text edge. This finds, per
 image, the box of pixels that differ from the corner colour, and writes
-{"name.png": [x0, y0, x1, y1, width, height], ...} as JSON.
+{"name.png": [x0, y0, x1, y1, width, height], ...} as JSON. Only a white or
+transparent margin is cropped: a coloured ground is part of the figure.
 
 Standard library only (a minimal PNG decoder: 8-bit, non-interlaced, grey,
 RGB or RGBA), so the build needs nothing installed.
@@ -71,11 +72,16 @@ def bounds(path):
     w, h, bpp, rows = img
     colour = min(bpp, 3)  # ignore alpha
     bg = rows[0][:colour]
+    clear = bpp in (2, 4) and rows[0][bpp - 1] < 16  # transparent ground
+    if not clear and min(bg) < 255 - TOLERANCE:
+        return [0, 0, w, h, w, h]
 
     def ink(row, x):
         px = row[x * bpp:x * bpp + colour]
         if bpp in (2, 4) and row[x * bpp + bpp - 1] < 16:
             return False  # transparent
+        if clear:
+            return True  # any drawn pixel, black included
         return any(abs(px[k] - bg[k]) > TOLERANCE for k in range(colour))
 
     x0, y0, x1, y1 = w, h, -1, -1

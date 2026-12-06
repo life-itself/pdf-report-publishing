@@ -27,7 +27,9 @@ loudly where a convention is broken rather than guessing:
   first such quotation directly under a chapter heading
                            the chapter's epigraph
   image + "*Fig N: Title. Caption*"
-                           figure as a plate
+                           figure as a plate; with no caption line, a short
+                           alt text is its title, and a long one (a
+                           description) is not printed: the figure is bare
   annotated contents list  the paper's contents page, with page numbers
   <!-- ... -->             dropped
 
@@ -109,6 +111,14 @@ local function split_notes(rest)
     if x.t == "Note" and #trim_inlines(other) == 0 then notes:insert(x) else other:insert(x) end
   end
   return notes, other
+end
+
+-- A figure's title is a few words; anything longer is a caption or, in an
+-- alt text, a description.
+local TITLE_WORDS = 12
+local function is_long(x)
+  local _, words = stringify(x):gsub("%S+", "")
+  return words > TITLE_WORDS
 end
 
 local function unstrong(blocks)
@@ -369,8 +379,7 @@ function Pandoc(doc)
       end
       local src = img.src:gsub("^%./", "")
       i = i + 1
-      fig_seen = fig_seen + 1
-      local num, title, caption = tostring(fig_seen), nil, nil
+      local num, title, caption = nil, nil, nil
       -- "*Fig 1: Wisdom Gap. A rapidly growing gap …*" on the next line
       local nxt = blocks[i]
       if nxt and nxt.t == "Para" and #trim_inlines(nxt.content) >= 1 and nxt.content[1].t == "Emph"
@@ -388,6 +397,7 @@ function Pandoc(doc)
           n = stringify(inl[1]):match("^(%d+)"); inl:remove(1)
         end
         num = n
+        fig_seen = fig_seen + 1
         inl = trim_inlines(inl)
         -- title: up to the first token ending in a full stop
         local t = pandoc.List()
@@ -397,13 +407,20 @@ function Pandoc(doc)
           if x.t == "Str" and x.text:match("%.$") then break end
         end
         title, caption = t, trim_inlines(inl)
+        if is_long(title) then
+          if #caption > 0 then title:insert(pandoc.Space()) end
+          title:extend(caption)
+          title, caption = nil, title
+        end
         i = i + 1
       else
         title = pandoc.Inlines(img.caption and #img.caption > 0 and img.caption or pandoc.Inlines(stringify(img)))
         if b.t == "Figure" and #b.caption.long > 0 then title = pandoc.utils.blocks_to_inlines(b.caption.long) end
+        if is_long(title) then title = nil else fig_seen = fig_seen + 1; num = tostring(fig_seen) end
       end
-      out:insert(raw(string.format("#plate(%s, number: %s, title: [%s], caption: %s)",
-        str_lit(ASSET_PREFIX .. src), str_lit(num), typst_inlines(title),
+      out:insert(raw(string.format("#plate(%s, number: %s, title: %s, caption: %s)",
+        str_lit(ASSET_PREFIX .. src), num and str_lit(num) or "none",
+        title and ("[" .. typst_inlines(title) .. "]") or "none",
         caption and #caption > 0 and ("[" .. typst_inlines(caption) .. "]") or "none")))
 
     else

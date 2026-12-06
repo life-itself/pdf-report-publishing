@@ -24,6 +24,8 @@
   part: str(fm.at("part", default: "")),
   authors: fm.authors,
   organisation: fm.organisation,
+  running-title: fm.at("running_title", default: fm.title),
+  version-note: if opt("version_note") != none { "v" + str(fm.version) + " · " + fm.published + " · " + fm.version_note },
 )
 #let year = str(fm.year)
 #let site = fm.at("url", default: "https://seedsofrenaissance.org/papers")
@@ -57,7 +59,7 @@
   imprint: (
     about: series-about,
     rows: (
-      ("Edition", [Version #fm.version. First published #fm.published by the #meta.organisation]),
+      ("Edition", [Version #fm.version. First published #fm.published by #meta.organisation#if opt("version_note") != none [. #fm.version_note]]),
       ("Authors", and-list(meta.authors)),
       // rows with nothing to say are left out
       ..if pdf.at("thanks", default: none) != none { (("Thanks", pdf.thanks),) },
