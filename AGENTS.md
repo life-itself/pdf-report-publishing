@@ -42,7 +42,10 @@ pre-push hook; `bd dolt push` is the manual fallback. Run
 typst/build.sh              # the 2R essay
 typst/build-examples.sh     # the four style artefacts
 typst/build-paper.sh wisdom # an SoR paper, text from ../papers/wisdom (any name works)
+epub/build-epub.sh tech     # the same paper as an EPUB: output/tech.epub (gitignored)
 ```
+
+EPUB: pandoc with `epub/epub.lua` and `epub/epub.css`, from the same `essay.md`. The filter follows the conventions of `scripts/sor.lua`: a new block type goes in both. Keep the stylesheet small and leave font, text colour and background to the reader; never embed Polyamine or Restora. The build runs its own checks, and `epubcheck` when it is installed. From a worktree, pass the paper's folder as the second argument.
 
 SoR papers need Polyamine and Restora, which are licensed and never
 committed: see `fonts/README.md`.

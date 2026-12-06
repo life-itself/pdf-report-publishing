@@ -1,0 +1,65 @@
+/* Seeds of Renaissance papers as EPUB. The design system in spirit: ink, hairlines, quotes in italic, red only
+   for links and note marks. The reader's own font, size, margins and dark mode stay in charge: no font-family,
+   no text colour and no background, except behind figures (ink drawings, so always on white). */
+
+body { line-height: 1.5; }
+p { margin: 0 0 0.75em; text-indent: 0; overflow-wrap: break-word; word-wrap: break-word; }
+a { color: #e5201c; text-decoration: none; }
+
+body#cover { margin: 0; padding: 0; }
+#cover-image img, #cover-image svg { max-height: 100vh; }
+
+/* Headings */
+h1, h2, h3 { font-weight: normal; text-align: left; line-height: 1.2; page-break-after: avoid; break-after: avoid; -webkit-hyphens: none; hyphens: none; }
+h1 { font-size: 1.8em; margin: 1.5em 0 1em; }
+h2 { font-size: 1.35em; margin: 1.8em 0 0.6em; }
+h3 { font-size: 1.1em; font-weight: bold; margin: 1.5em 0 0.4em; }
+h1 .chapter-number { display: block; font-size: 0.6em; margin-bottom: 0.4em; }
+h1 .chapter-colon { display: none; }
+h1 .chapter-after { display: block; font-size: 0.65em; font-style: italic; margin-top: 0.4em; }
+
+/* Title page and imprint */
+h1.paper-title { font-size: 2.2em; margin: 2em 0 0.5em; line-height: 1.1; }
+.paper-subtitle p { font-size: 1.15em; font-style: italic; line-height: 1.35; margin-bottom: 2em; }
+.paper-series p, .paper-part p, .paper-org p { font-size: 0.85em; margin-bottom: 0.2em; }
+.paper-authors p { margin: 2em 0 0.2em; }
+h1.imprint-title { font-size: 1.2em; }
+.imprint-text p { font-size: 0.85em; line-height: 1.4; }
+
+/* Contents */
+.contents ul { list-style: none; margin: 0; padding: 0; }
+.contents li { margin: 0 0 0.8em; }
+.contents ul ul { margin: 0.6em 0 0 1.2em; }
+.contents a { color: inherit; }
+.contents .contents-summary { display: block; font-size: 0.85em; line-height: 1.4; margin-top: 0.2em; }
+
+/* In brief */
+.in-brief { border: 1px solid #8a857b; padding: 0.7em 1em 0.2em; margin: 1em 0 1.5em; page-break-inside: avoid; break-inside: avoid; }
+.in-brief p { font-size: 0.92em; line-height: 1.45; }
+.in-brief .label p { font-size: 0.75em; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.4em; }
+
+/* Quotations: italic, so emphasis inside them turns upright */
+blockquote { margin: 0; }
+.quotation, .epigraph { font-style: italic; margin: 1.4em 0 1.4em 1.2em; }
+.epigraph { margin-bottom: 2em; }
+.quotation em, .epigraph em, .pull em, .paper-subtitle em { font-style: normal; }
+.source p { font-size: 0.85em; font-style: normal; }
+.source em { font-style: italic; }
+.pull { font-size: 1.3em; font-style: italic; line-height: 1.35; border-top: 1px solid; border-bottom: 1px solid; padding: 0.7em 0; margin: 1.4em 0; page-break-inside: avoid; break-inside: avoid; }
+.pull p { margin: 0; text-align: left; }
+
+/* Figures and tables */
+figure { margin: 1.5em 0; page-break-inside: avoid; break-inside: avoid; }
+img { max-width: 100%; max-height: 85vh; height: auto; background: #ffffff; }
+figure img { display: block; margin: 0 auto; }
+figcaption { font-size: 0.85em; line-height: 1.4; margin-top: 0.6em; text-align: left; }
+.fig-number { margin-right: 0.4em; }
+table { width: 100%; border-collapse: collapse; margin: 1.5em 0; font-size: 0.85em; line-height: 1.35; border-top: 1px solid #8a857b; }
+th, td { text-align: left; vertical-align: top; padding: 0.5em 0.6em 0.5em 0; border-bottom: 1px solid #8a857b; -webkit-hyphens: auto; hyphens: auto; }
+
+/* Notes and references */
+sup { font-size: 0.7em; line-height: 0; vertical-align: super; font-style: normal; font-weight: normal; }
+.notes { margin-top: 2.5em; }
+.notes aside { font-size: 0.85em; line-height: 1.4; margin-top: 0.7em; }
+.notes p { margin-bottom: 0.4em; text-align: left; }
+.reference p { padding-left: 1.2em; text-indent: -1.2em; text-align: left; font-size: 0.92em; }

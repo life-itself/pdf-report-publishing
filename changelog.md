@@ -2,6 +2,10 @@
 
 All notable work on this prototype, dated, most recent first.
 
+## 2026-12-06 — Papers as EPUB
+
+A Seeds of Renaissance paper now also builds as an EPUB, from the same text as its PDF: `epub/build-epub.sh <name>`. It keeps the cover, contents, footnotes, In brief boxes, pull quotes and figures, and leaves the font, size and dark mode to the reader. In Tech We Trust and Wisdom are the first two.
+
 ## 2026-12-06 — Any SoR paper builds, with pull quotes
 
 Any paper in the papers repo now builds with `typst/build-paper.sh <name>`, without an entry file of its own; In Tech We Trust (No. 5) is the second, at 33 pages. Papers can mark pull quotes and "In brief" boxes in the Markdown itself, and the build refuses a pull quote whose words are not in the text.

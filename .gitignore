@@ -21,3 +21,6 @@ output/metacrisis.pdf
 output/how.pdf
 output/what-is-2r.pdf
 output/*-sor.pdf
+
+# EPUBs of papers are build products too (epub/build-epub.sh <name>)
+output/*.epub
