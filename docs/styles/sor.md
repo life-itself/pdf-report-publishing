@@ -46,7 +46,7 @@ Markdown and fails on anything it does not recognise.
 | `## Further reading`, `## Bibliography`, `## Appendices` | new page; paragraphs in the first two set as references with hanging lines |
 | `###`, `####` | section (Restora 19pt), sub-section (Restora 14pt medium) |
 | `> [!summary]` callout (older form: `<aside class="section-summary">`) | summary box, "In brief" on the rule |
-| `> [!pull]` callout | pull quote: Restora roman 17pt, 12mm ink rule above, hanging into the side column, no marks. The build fails if the words are not in the body |
+| `> [!pull]` callout | pull quote: as a displayed quotation (Restora italic 15pt, hanging into the side column; `--print-quote` in the design system), no attribution. The build fails if the words are not in the body |
 | blockquote ending `> — Name`, or `*“quotation”*` + `― Name` or `- Name` | displayed quotation, Restora italic 15pt; over 60 words, 11.5pt |
 | image + `*Fig N: Title. Caption*` | plate: full block width between hairlines, "Fig. N", bold title, italic caption |
 | footnotes | at the foot, under a 22mm ink rule; marks in red Apfel |

@@ -48,7 +48,6 @@
   h3: 14pt,
   standfirst: 13pt,
   quote: 15pt,
-  pull: 17pt,
   epigraph: 11.5pt,
   body: 10.5pt,
   summary: 9.5pt,
@@ -196,24 +195,11 @@
   )
 }
 
-// Pull quote: words lifted from the text nearby, in Restora roman at
-// display size under a short ink rule; long lines may run into the side
-// column. No
-// quotation marks and no attribution: the type change is the quotation
-// mark. Upright, so it is never mistaken for a quotation (italic).
-#let pull-quote(body) = block(
-  width: MEASURE + 22mm,
-  above: LH * 1.5,
-  below: LH * 1.5,
-  breakable: false,
-  {
-    line(length: 12mm, stroke: 0.8pt + colour.ink)
-    v(8pt)
-    set par(justify: false, leading: lead(size.pull, 22pt), first-line-indent: 0pt)
-    set text(font: fonts.quote, size: size.pull, hyphenate: false)
-    body
-  },
-)
+// Pull quote: words lifted from the text nearby, set as the design
+// system's print pull quote (sor-design-system, --print-quote): the
+// displayed quotation's Restora italic 15pt, hanging into the side
+// column, with no attribution.
+#let pull-quote(body) = quotation(body)
 
 // The chapter's epigraph, set by opening(): indented under the title.
 #let epigraph(body, attribution: none) = block(
