@@ -173,7 +173,8 @@
 }
 
 // Pull quote: words lifted from the text nearby, in Restora roman at
-// display size, hanging into the side column under a short ink rule. No
+// display size under a short ink rule; long lines may run into the side
+// column. No
 // quotation marks and no attribution: the type change is the quotation
 // mark. Upright, so it is never mistaken for a quotation (italic).
 #let pull-quote(body) = block(

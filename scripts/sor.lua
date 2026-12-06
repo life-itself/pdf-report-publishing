@@ -202,10 +202,10 @@ function Pandoc(doc)
   local in_refs = false
   local fig_seen = 0
 
-  -- The body's text, pull quotes left out, to check each pull quote against.
+  -- The body's text, callouts left out, to check each pull quote against.
   local body_parts = {}
   for _, b in ipairs(blocks) do
-    if callout(b) ~= "pull" then body_parts[#body_parts + 1] = stringify(b) end
+    if not callout(b) then body_parts[#body_parts + 1] = stringify(b) end
   end
   local body_text = norm(table.concat(body_parts, " "))
 
@@ -232,6 +232,7 @@ function Pandoc(doc)
   -- Parse a quotation at blocks[idx]; returns quote, attribution, notes, next index.
   local function take_quote(idx)
     local b = blocks[idx]
+    if b and callout(b) then return nil end -- a callout is never a quotation
     if b and b.t == "BlockQuote" then
       -- "> quote" … "> — Name": the last paragraph is the attribution when it opens with a dash
       local paras = pandoc.List(b.content)
