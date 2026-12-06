@@ -30,6 +30,7 @@ loudly where a convention is broken rather than guessing:
                            figure as a plate; with no caption line, a short
                            alt text is its title, and a long one (a
                            description) is not printed: the figure is bare
+  image + "*Caption*"      the same without a number: an all-italic paragraph
   annotated contents list  the paper's contents page, with page numbers
   <!-- ... -->             dropped
 
@@ -311,7 +312,7 @@ function Pandoc(doc)
 
     elseif b.t == "Header" and b.level == 2 then
       local key = stringify(b.content):lower()
-      if key == "annotated contents" then
+      if key == "annotated contents" or key == "contents" then
         -- the list that follows becomes the contents page
         local j = i + 1
         while blocks[j] and blocks[j].t ~= "BulletList" do j = j + 1 end
@@ -412,6 +413,12 @@ function Pandoc(doc)
           title:extend(caption)
           title, caption = nil, title
         end
+        i = i + 1
+      elseif nxt and nxt.t == "Para" and #trim_inlines(nxt.content) == 1 and nxt.content[1].t == "Emph"
+          and not quote_parts(nxt) then
+        -- "*Perugino, 1481: linear perspective*": a caption without a number
+        title = nxt.content[1].content
+        if is_long(title) then title, caption = nil, title end
         i = i + 1
       else
         title = pandoc.Inlines(img.caption and #img.caption > 0 and img.caption or pandoc.Inlines(stringify(img)))

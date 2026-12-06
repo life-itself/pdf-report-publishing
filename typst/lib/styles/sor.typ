@@ -241,22 +241,34 @@
 }
 
 // A bitmap is never shown at under MIN-PPI pixels to the inch: a small one
-// is narrower than the column rather than blurred.
+// is narrower than the column rather than blurred. Nor is one taller than
+// MAX-H. Those named in the frontmatter's pdf: wide_figures have lettering
+// too small for the column, so they run across the side column, whatever
+// their resolution.
 #let MIN-PPI = 150
+#let MAX-H = 130mm
+#let wide-figures = state("sor-wide-figures", ())
 #let plate-width(path) = {
-  let b = figure-bounds.get().at(path.split("/").last(), default: none)
-  if b == none { MEASURE } else { calc.min(MEASURE, (b.at(2) - b.at(0)) / MIN-PPI * 1in) }
+  let name = path.split("/").last()
+  if name in wide-figures.get() { return BLOCK-W }
+  let b = figure-bounds.get().at(name, default: none)
+  if b == none {
+    let s = measure(image(path))
+    return calc.min(MEASURE, MAX-H * (s.width / s.height))
+  }
+  let (x0, y0, x1, y1, ..) = b
+  calc.min(MEASURE, (x1 - x0) / MIN-PPI * 1in, MAX-H * (x1 - x0) / (y1 - y0))
 }
 
-// Without a number the figure is bare: no caption row.
+// With neither title nor caption the figure is bare: no caption row.
 #let plate(path, number: none, title: none, caption: none) = {
   block(above: LH, below: LH, breakable: false, block(width: BLOCK-W, {
-    context block(width: MEASURE, cropped(path, plate-width(path)))
-    if number == none { return }
+    context block(width: BLOCK-W, cropped(path, plate-width(path)))
+    if title == none and caption == none { return }
     v(3mm, weak: true)
     grid(
-      columns: (14mm, MEASURE),
-      lbl(fill: colour.ink, weight: 700)[Fig. #number],
+      columns: if number == none { (MEASURE,) } else { (14mm, MEASURE) },
+      ..if number != none { (lbl(fill: colour.ink, weight: 700)[Fig. #number],) },
       {
         set text(size: size.caption, style: "italic", fill: colour.muted, hyphenate: false)
         set par(leading: lead(size.caption, 11.5pt), first-line-indent: 0pt, justify: false)
@@ -460,7 +472,7 @@
   ))
   // the studio's logo, in its night colours, with the colophon above it
   place(bottom + right, dx: -22mm, dy: -26mm, image("/typst/sor-assets/life-itself-studio-on-night.png", width: 38mm))
-  place(bottom + right, dx: -22mm, dy: -26mm - 16.2mm - 7mm, block(width: 64mm, align(right, {
+  place(bottom + right, dx: -22mm, dy: -26mm - 16.2mm - 7mm, block(width: 80mm, align(right, {
     set par(leading: lead(size.label, 11pt))
     for line in back.colophon { lbl(fill: colour.night-muted, line); linebreak() }
   })))
@@ -546,7 +558,7 @@
 // part, authors, organisation). cover: a finished image, placed as page 1.
 // imprint: (about: content, rows: ((label, content), ...)).
 // back: (blurb, about, colophon: (line, ...)).
-#let paper(meta: (:), cover: none, imprint: none, back: none, figures: (:), doc) = {
+#let paper(meta: (:), cover: none, imprint: none, back: none, figures: (:), wide: (), doc) = {
   set document(title: meta.title, author: meta.authors)
   set page(
     width: A4.width,
@@ -557,6 +569,7 @@
   )
   show: body-rules
   figure-bounds.update(figures)
+  wide-figures.update(wide)
 
   if cover != none {
     page(margin: 0pt, image(cover, width: 100%, height: 100%, fit: "cover"))

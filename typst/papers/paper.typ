@@ -56,6 +56,7 @@
   meta: meta,
   cover: cover,
   figures: json("/typst/build/paper/figure-bounds.json"),
+  wide: pdf.at("wide_figures", default: ()),
   imprint: (
     about: series-about,
     rows: (
