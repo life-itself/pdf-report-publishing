@@ -102,6 +102,28 @@
 // the width of the text column: the paper's title at its left edge, the
 // chapter and folio at its right. Openings carry only the folio, at the foot.
 // Pages outside the numbering, and the title page and imprint, carry nothing.
+// The chapter in the running head stays on one line: when it will not fit
+// beside the paper's title and the folio, cut at a word boundary and end
+// with an ellipsis (the type is never shrunk).
+#let plain-text(c) = {
+  if type(c) == str { c }
+  else if c.has("text") { c.text }
+  else if c.has("children") { c.children.map(plain-text).join() }
+  else if c.has("body") { plain-text(c.body) }
+  else if c.func() == [ ].func() { " " }
+  else { "" }
+}
+#let fit-head(chapter, room) = {
+  if measure(lbl(chapter)).width <= room { return chapter }
+  let words = plain-text(chapter).split(" ").filter(w => w != "")
+  while words.len() > 1 {
+    words = words.slice(0, -1)
+    let cut = lbl(words.join(" ") + "…")
+    if measure(cut).width <= room { return cut }
+  }
+  lbl(words.join(" ") + "…")
+}
+
 #let furniture(title) = context {
   let pg = here().page()
   if numbering-style.get() == none { return }
@@ -114,10 +136,12 @@
   }
   let before = query(selector(<sor-opening>).before(here()))
   let chapter = if before.len() > 0 { before.last().value } else { none }
+  let gap = 6mm
+  let room = width - measure(lbl(title)).width - measure(folio).width - 6mm - 2 * gap
   place(top + left, dx: M.inner, dy: 12mm, box(width: width, {
     lbl(title)
     h(1fr)
-    if chapter != none and chapter != [] { lbl(chapter); h(6mm) }
+    if chapter != none and chapter != [] { fit-head(chapter, room); h(6mm) }
     folio
   }))
 }
