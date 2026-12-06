@@ -45,6 +45,8 @@ for p in pathlib.Path(sys.argv[1]).rglob("*.svg"):
 PY
 if command -v sips >/dev/null; then
   find "$BUILD" -name '*.svg' | while read -r f; do sips -s format png "$f" --out "$f.png" >/dev/null; done
+  # flat colours: a 256-colour palette looks the same at a quarter of the size
+  if command -v pngquant >/dev/null; then find "$BUILD" -name '*.svg.png' -exec pngquant --force --ext .png --strip 256 {} \;; fi
 fi
 
 # The cover: cover_image, as a JPEG or PNG no taller than 2560px (readers choke on print-size images).
