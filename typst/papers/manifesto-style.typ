@@ -256,6 +256,21 @@
   body
 }
 
+// Lines of even length: the text is set in the narrowest width that still
+// takes as few lines as the full width would, so no word is left alone on
+// the last line. For short centred or display text only.
+#let balanced(body) = layout(size => context {
+  let full = size.width
+  let h = measure(block(width: full, body)).height
+  // the narrowest width that keeps the same number of lines
+  let (lo, hi) = (full * 0.3, full)
+  for _ in range(12) {
+    let mid = (lo + hi) / 2
+    if measure(block(width: mid, body)).height > h { lo = mid } else { hi = mid }
+  }
+  block(width: hi + 1pt, body)
+})
+
 // A numbered section of the essay or the principles.
 #let section(number: "", title: [], head) = block(above: LH * 1.9, below: LH * 0.75, sticky: true, {
   head
@@ -268,7 +283,7 @@
     }
     quote-face(size: size.section, title)
   } else {
-    quote-face(size: size.section, weight: 300)[#number. #title]
+    balanced(quote-face(size: size.section, weight: 300)[#number. #title])
   }
 })
 
@@ -315,7 +330,8 @@
     quote-face(size: fs, style: "italic", weight: 300, lines.join(linebreak()))
   }
   if B { full-width(above: LH * 1.4, below: LH * 1.4, body) } else {
-    block(above: LH * 1.4, below: LH * 1.4, width: 100%, breakable: false, align(center, body))
+    block(above: LH * 1.4, below: LH * 1.4, width: 100%, breakable: false,
+      align(center, if lines.len() == 1 { balanced(body) } else { body }))
   }
 }
 
@@ -435,5 +451,13 @@
 
   cover(meta)
   doc
+  // A stitched booklet has a multiple of four pages: blank pages go before
+  // the closing page, which is the back cover.
+  [#metadata(none) <mf-end>]
+  context {
+    let last = locate(<mf-end>).page()
+    let pad = calc.rem(4 - calc.rem(last + 1, 4), 4)
+    for _ in range(pad) { page(bare-mark + hide[.]) }
+  }
   closing(meta)
 }

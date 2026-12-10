@@ -206,3 +206,17 @@ Bricolage is vendored as static cuts made from the variable font
 doesn't drive the optical-size axis from the text size, and the variable
 font's default instance is the 96pt display cut. The same script makes the
 oblique the body needs, because Bricolage has no italic.
+
+---
+
+## The manifesto booklet is variant A
+
+**2026-12-10.** Two looks for the Seeds of Renaissance Manifesto were built
+(`typst/build-manifesto.sh`): A, plain, after Sylvie Barbier's A5 booklet of
+the Art manifesto (white cover, light Restora title, red subtitle and mark,
+centred single column); B, bold, with a night Polyamine cover, sunlight
+pages for the Manifesto part and pull quotes. Rufus chose A, the plainer
+one. B still builds, as a reference; work goes into A. A departs from the
+SoR system in two places (light Restora titles, a red subtitle), which are
+the booklet's own and have not been taken to the design repo.
+

@@ -4,11 +4,14 @@ Delete this file before merging.
 
 Branch `manifesto-pdf` here; branch `manifesto-print-source` in the papers repo (pushed, not merged). No PR opened, nothing merged, no Beads state changed.
 
+## Decided: variant A
+
+Rufus chose **variant A**, the plainer one (10 Dec). Since then A has balanced lines in its verse and section headings (no word alone on a last line) and is padded to 24 pages, a multiple of four for a stitched booklet (a blank page before the back cover). B still builds and is kept as a reference. Recorded in `docs/decisions.md`.
+
 ## Look at first
 
-1. The two covers and the Manifesto opening: `output/manifesto-a.pdf` (quiet, after Sylvie's Art manifesto booklet) and `output/manifesto-b.pdf` (night cover, Polyamine, sunlight pages for the Manifesto part, pull quotes). Pages are all pasted below.
-2. Whether you want A, B or a cross (for example A's cover on B's pages).
-3. Part B: the last pages of `output/style-review.pdf`, `style-essay.pdf`, `style-brief.pdf` and the new `output/style-sor.pdf`.
+1. Variant A, all pages below. For reference, the two covers and the Manifesto opening: `output/manifesto-a.pdf` (quiet, after Sylvie's Art manifesto booklet) and `output/manifesto-b.pdf` (night cover, Polyamine, sunlight pages for the Manifesto part, pull quotes). Pages are all pasted below.
+2. Part B: the last pages of `output/style-review.pdf`, `style-essay.pdf`, `style-brief.pdf` and the new `output/style-sor.pdf`.
 
 ## Was this already typeset? (Rufus asked mid-run)
 
@@ -37,7 +40,7 @@ output/manifesto-a.pdf: 4120 reference words, 4118 in the PDF, 0 differences
 output/manifesto-b.pdf: 4120 reference words, 4119 in the PDF, 0 differences
 ```
 
-The word counts differ by one or two because text extraction joins a word across a line end; the check compares letters in order, so those do not count. A deliberate error (the old dedication) makes the check fail, so it does detect changes. Fonts embedded: Polyamine, Restora (regular, light, italics), Bricolage Grotesque Text, Apfel Grotezk. Page size 148 × 210 mm, 23 pages each.
+The word counts differ by one or two because text extraction joins a word across a line end; the check compares letters in order, so those do not count. A deliberate error (the old dedication) makes the check fail, so it does detect changes. Fonts embedded: Polyamine, Restora (regular, light, italics), Bricolage Grotesque Text, Apfel Grotezk. Page size 148 × 210 mm, 24 pages each.
 
 ## Variant A: every page (80 dpi)
 
@@ -48,7 +51,7 @@ The word counts differ by one or two because text extraction joins a word across
 | ![a-09](review/manifesto/a-09.png) | ![a-10](review/manifesto/a-10.png) | ![a-11](review/manifesto/a-11.png) | ![a-12](review/manifesto/a-12.png) |
 | ![a-13](review/manifesto/a-13.png) | ![a-14](review/manifesto/a-14.png) | ![a-15](review/manifesto/a-15.png) | ![a-16](review/manifesto/a-16.png) |
 | ![a-17](review/manifesto/a-17.png) | ![a-18](review/manifesto/a-18.png) | ![a-19](review/manifesto/a-19.png) | ![a-20](review/manifesto/a-20.png) |
-| ![a-21](review/manifesto/a-21.png) | ![a-22](review/manifesto/a-22.png) | ![a-23](review/manifesto/a-23.png) |   |
+| ![a-21](review/manifesto/a-21.png) | ![a-22](review/manifesto/a-22.png) | ![a-23](review/manifesto/a-23.png) | ![a-24](review/manifesto/a-24.png) |
 
 ## Variant B: every page (80 dpi)
 
@@ -59,7 +62,7 @@ The word counts differ by one or two because text extraction joins a word across
 | ![b-09](review/manifesto/b-09.png) | ![b-10](review/manifesto/b-10.png) | ![b-11](review/manifesto/b-11.png) | ![b-12](review/manifesto/b-12.png) |
 | ![b-13](review/manifesto/b-13.png) | ![b-14](review/manifesto/b-14.png) | ![b-15](review/manifesto/b-15.png) | ![b-16](review/manifesto/b-16.png) |
 | ![b-17](review/manifesto/b-17.png) | ![b-18](review/manifesto/b-18.png) | ![b-19](review/manifesto/b-19.png) | ![b-20](review/manifesto/b-20.png) |
-| ![b-21](review/manifesto/b-21.png) | ![b-22](review/manifesto/b-22.png) | ![b-23](review/manifesto/b-23.png) |   |
+| ![b-21](review/manifesto/b-21.png) | ![b-22](review/manifesto/b-22.png) | ![b-23](review/manifesto/b-23.png) | ![b-24](review/manifesto/b-24.png) |
 
 ## Checked against the design principles
 
@@ -67,10 +70,10 @@ Looked at every page of both. No overfull lines (text is ragged right, hyphenati
 
 Still imperfect, left as is:
 
-- The verse "What was your face…" ends with "child?" alone on its last line in both variants (A p14, B p14).
-- A few two-line section headings end on a single word (for example "…Song of / Spring" in A).
+- B only: the verse "What was your face…" ends with "child?" alone; in A it is now balanced.
+- B only: a few two-line section headings end on a single word; A's are balanced.
 - Short pages where a heading and its quote moved on together: A p17 (the essay's last lines plus colophon), B p11, and the litany's last page (p8) in both.
-- 23 pages. A saddle-stitched booklet needs a multiple of 4, so print needs one more page (a blank or a contents page) and bleed; neither is done.
+- Bleed and crop marks for print are not done. Both variants are now 24 pages (a blank before the back cover).
 
 A critique by a second agent was run on the first (A4) pages; its points that still applied at A5 were fixed: pull quotes next to their own sentence (moved, and one that repeated a whole paragraph dropped), Polyamine section numerals in B's rail reading as "I" and "IO" (now Restora), the stranded last line of the litany.
 
@@ -131,8 +134,8 @@ The bib entries (`typst/examples/references.bib`) are real works; the Wisdom one
 
 ## Open questions
 
-1. A, B or a cross? And should Sylvie's cover art replace the typographic cover?
-2. Print: bleed, a 24th page, and who prints it.
+1. Should Sylvie's cover art replace A's typographic cover?
+2. Print: bleed, and who prints it.
 3. Should variant A's departures (light Restora titles, red subtitle) go to the design repo as a "booklet" form, or stay one-off?
 4. In the pandoc route (SoR) a citation prefix such as "see e.g." is dropped by pandoc's Typst writer; write it in the sentence instead.
 
